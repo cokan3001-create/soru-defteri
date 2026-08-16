@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Soru Defteri · LGS Günlük Takip</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12233F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soru Defteri">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12233F;
+    --ink-soft:#5C6B80;
+    --paper:#EFF2F1;
+    --card:#FFFFFF;
+    --line:#DCE2E2;
+    --accent:#1F8A75;
+    --accent-deep:#146354;
+    --amber:#E8A100;
+    --coral:#E4572E;
+    --violet:#6E5DC6;
+    --danger:#C64A3A;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(18,35,63,0.06), 0 6px 20px rgba(18,35,63,0.06);
+  }
+  *{box-sizing:border-box;}
+  html, body{ overflow-x:hidden; max-width:100%; }
+  .row-add > *, .field > *{ min-width:0; }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  button{ font-family:inherit; cursor:pointer; }
+  input,select,textarea{ font-family:inherit; }
+  a{ color:inherit; }
+
+  .shell{ max-width:520px; margin:0 auto; padding:20px 16px 64px; }
+  .shell.wide{ max-width:920px; }
+
+  /* ---------- Login ---------- */
+  .login-wrap{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    background:radial-gradient(circle at 30% 0%, #1E3A66, var(--ink) 65%);
+  }
+  .login-card{
+    width:100%; max-width:380px; background:var(--card); border-radius:24px;
+    padding:34px 28px; box-shadow:0 20px 50px rgba(0,0,0,0.35); border:none;
+  }
+  .login-mark{
+    width:60px; height:60px; border-radius:16px; background:var(--ink);
+    display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+    box-shadow:0 6px 16px rgba(18,35,63,0.35);
+  }
+  .login-mark span{ font-family:'JetBrains Mono',monospace; color:#fff; font-weight:700; font-size:16px; }
+  .login-card h1{ font-size:25px; margin:0 0 4px; }
+  .login-card p.sub{ color:var(--ink-soft); font-size:14px; margin:0 0 26px; line-height:1.5; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+  .field input, .field select{
+    width:100%; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line);
+    font-size:15px; background:#FBFCFC; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus{ border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px rgba(31,138,117,0.12); }
+  .btn{
+    width:100%; padding:14px 16px; border-radius:12px; border:none;
+    font-weight:700; font-size:14.5px; letter-spacing:.01em;
+  }
+  .btn-primary{ background:linear-gradient(150deg, #1E3A66, var(--ink)); color:#fff; box-shadow:0 4px 14px rgba(18,35,63,0.30); }
+  .btn-primary:active{ transform:scale(.98); }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); text-decoration:underline; padding:10px; font-size:13.5px; border:none; }
+  .err{ background:#FDECEA; color:var(--danger); border-radius:10px; padding:10px 12px; font-size:13px; margin-bottom:14px; display:none; }
+  .toggle-mode{ text-align:center; margin-top:18px; }
+
+  /* ---------- App header ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;
+    background:#fff; border-radius:16px; padding:10px 14px; box-shadow:0 1px 3px rgba(18,35,63,0.06);
+  }
+  .topbar .who{ font-size:13px; color:var(--ink-soft); }
+  .topbar .who b{ color:var(--ink); font-weight:700; }
+  .signout{ background:var(--paper); border:1px solid var(--line); color:var(--ink-soft); font-size:12px; font-weight:700; text-decoration:none; padding:7px 13px; border-radius:20px; transition:background .15s; }
+  .signout:active{ background:var(--line); }
+
+  .hero{
+    background:var(--ink); color:#fff; border-radius:22px; padding:18px 16px 16px;
+    margin-bottom:14px; position:relative; overflow:hidden;
+  }
+  .hero .greet{ font-size:17px; margin:0 0 2px; }
+  .hero .date{ font-size:11.5px; opacity:.65; margin-bottom:12px; }
+  .hero-stats{ display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .hero-stat-tile{
+    border-radius:14px; padding:10px 8px; text-align:center;
+  }
+  .hero-stat-tile .icon-circle{
+    width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 5px; font-size:12px;
+  }
+  .hero-stat-tile .num{ font-family:'JetBrains Mono',monospace; font-size:28px; font-weight:700; line-height:1; }
+  .hero-stat-tile .lbl{ font-size:9.5px; margin-top:3px; text-transform:uppercase; letter-spacing:.04em; opacity:.85; }
+  .filter-tile{ transition:transform .12s, box-shadow .12s; }
+  .filter-tile:active{ transform:scale(.96); }
+  .filter-tile.selected{ box-shadow:0 0 0 2.5px rgba(255,255,255,0.85); }
+  .streak-flame{ color:var(--amber); }
+
+  .card{
+    background:var(--card); border-radius:20px; padding:18px; margin-bottom:16px;
+    border:none; box-shadow:0 1px 3px rgba(18,35,63,0.05);
+    position:relative;
+  }
+  .card.c-teal{ background:#D9F1EA; }
+  .card.c-violet{ background:#E7E2FA; }
+  .card.c-amber{ background:#FFF0CC; }
+  .card.c-coral{ background:#FCE0D4; }
+  .card-icon{
+    display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+    border-radius:50%; font-size:16px; margin-right:10px; vertical-align:middle;
+    box-shadow:0 2px 6px rgba(0,0,0,0.12);
+  }
+  .card-icon.c-teal{ background:linear-gradient(150deg, #24A186, var(--accent-deep)); }
+  .card-icon.c-violet{ background:linear-gradient(150deg, #8577DB, var(--violet)); }
+  .card-icon.c-amber{ background:linear-gradient(150deg, #FFC233, var(--amber)); }
+  .card-icon.c-coral{ background:linear-gradient(150deg, #F17A50, var(--coral)); }
+  .card.c-teal h2 .eyebrow{ color:var(--accent-deep); }
+  .card.c-violet h2 .eyebrow{ color:#4A3F91; }
+  .card.c-amber h2 .eyebrow{ color:#8A5A00; }
+  .card.c-coral h2 .eyebrow{ color:#A8391E; }
+  .stat-pill{
+    display:inline-flex; align-items:center; gap:5px; padding:6px 12px; border-radius:10px;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12.5px;
+    box-shadow:0 1px 2px rgba(18,35,63,0.06);
+  }
+  .stat-pill.c-teal{ background:#D9F1EA; color:var(--accent-deep); }
+  .stat-pill.c-amber{ background:#FFEFD6; color:#7A4C00; }
+  .stat-pill.c-coral{ background:#FFE1D6; color:#963217; }
+  .stat-pill.c-violet{ background:#E7E2FA; color:#40357F; }
+  .stat-pill.c-neutral{ background:var(--paper); color:var(--ink-soft); }
+  .card h2{ font-size:16px; margin:0 0 14px; display:flex; align-items:center; }
+  .card h2 .title-stack{ display:block; }
+  .card h2 .eyebrow{ display:block; font-family:'Manrope',sans-serif; font-weight:700; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-deep); margin-bottom:3px; }
+
+  #entryCard{
+    background:linear-gradient(135deg, #1E3A66, #12233F) !important;
+    color:#fff; border-left:none; box-shadow:0 10px 26px rgba(18,35,63,0.28);
+  }
+  #entryCard h2{ color:#fff; }
+  #entryCard h2 .eyebrow{ color:#FFB199; }
+  #entryCard .entry-label{ color:rgba(255,255,255,0.65); }
+  #entryCard .entry-label span{ color:rgba(255,255,255,0.45) !important; }
+  #entryCard .save-note{ color:rgba(255,255,255,0.7); }
+
+  .row-add{ display:flex; gap:8px; margin-bottom:10px; }
+  .dur-chip{
+    padding:11px 4px; border-radius:10px; border:1.5px solid var(--line); background:#FBFCFC;
+    color:var(--ink-soft); font-size:12.5px; font-weight:700; flex:0.7; min-width:0; transition:all .15s;
+  }
+  .dur-chip.selected{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .subject-chip-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); gap:8px; }
+  .subject-chip{
+    display:flex; align-items:center; gap:6px; padding:10px 10px; border-radius:12px;
+    border:1.5px solid var(--line); background:#FBFCFC; font-size:12.5px; font-weight:600; color:var(--ink);
+    cursor:pointer; transition:all .15s; text-align:left;
+  }
+  .subject-chip .sc-emoji{ font-size:15px; flex-shrink:0; }
+  .subject-chip.selected{ color:#fff; border-color:transparent; box-shadow:0 3px 8px rgba(0,0,0,0.18); }
+  .entry-field{ margin-bottom:14px; }
+  .entry-label{ display:block; font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+  .quick-day-btn{
+    padding:0 14px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink-soft);
+    font-size:13px; font-weight:700; white-space:nowrap; transition:all .15s;
+  }
+  .quick-day-btn:active{ background:var(--paper); }
+  .quick-day-btn.active{ background:linear-gradient(150deg, #F17A50, var(--coral)); border-color:var(--coral); color:#fff; box-shadow:0 2px 8px rgba(228,87,46,0.30); }
+  @keyframes chip-in{ from{ opacity:0; transform:scale(.9); } to{ opacity:1; transform:scale(1); } }
+  .chip{ animation:chip-in .2s ease-out; }
+  .row-add select{ flex:1.4; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC; }
+  .row-add input[type=number]{ flex:0.8; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC; text-align:center; }
+  .row-add button{ flex:0.6; border-radius:9px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:13px; }
+
+  .chip-list{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; min-height:4px; }
+  .chip{
+    display:flex; align-items:center; gap:8px; background:#fff; border:1.5px solid var(--line);
+    padding:6px 12px 6px 8px; border-radius:22px; font-size:13px; font-weight:600; color:var(--ink);
+    box-shadow:0 1px 3px rgba(18,35,63,0.06);
+  }
+  .chip .n{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:12px;
+    background:rgba(18,35,63,0.06);
+  }
+  .chip button{ background:none; border:none; color:inherit; opacity:.45; font-size:14px; line-height:1; padding:0; }
+
+  textarea{
+    width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line);
+    font-size:13.5px; background:#FBFCFC; resize:vertical; min-height:56px; outline:none;
+  }
+  textarea:focus{ border-color:var(--accent); }
+  .save-row{ display:flex; gap:10px; align-items:center; margin-top:14px; }
+  .save-row .btn{ width:auto; flex:1; padding:12px 18px; background:var(--accent); }
+  .save-note{ font-size:12px; color:var(--ink-soft); }
+
+  /* mosaic */
+  .mosaic{ display:flex; gap:8px; }
+  .mosaic-day{ flex:1; text-align:center; min-width:0; }
+  .mosaic-day .dlabel{ font-size:10.5px; color:var(--ink-soft); font-weight:700; margin-bottom:7px; text-transform:uppercase; }
+  .mosaic-box{
+    width:100%; aspect-ratio:1; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:clamp(12px,4.2vw,17px);
+    transition:background .3s;
+  }
+  .mosaic-day.today .dlabel{ color:var(--accent-deep); }
+  .mosaic-day.today .mosaic-box{ box-shadow:0 0 0 2px var(--accent-deep); }
+
+  .hist-item{
+    display:flex; justify-content:space-between; align-items:flex-start; padding:11px 0;
+    border-bottom:1px solid var(--line); font-size:13.5px;
+  }
+  .hist-item:last-child{ border-bottom:none; }
+  .hist-date{ font-weight:700; width:78px; flex-shrink:0; }
+  .hist-mid{ flex:1; color:var(--ink-soft); padding-right:10px; }
+  .hist-total{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent-deep); }
+  .empty{ color:var(--ink-soft); font-size:13px; text-align:center; padding:14px 0; }
+  .empty-rich{ text-align:center; padding:28px 14px; color:var(--ink-soft); }
+  .empty-rich .icon{ font-size:28px; margin-bottom:8px; opacity:.6; }
+  .empty-rich .title{ font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:3px; }
+  .empty-rich .sub{ font-size:12px; }
+
+  /* ---------- Teacher dashboard ---------- */
+  .badges-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(78px, 1fr)); gap:10px; }
+
+  .range-box-row{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:16px; }
+  .range-box{
+    padding:16px 8px; border-radius:16px; border:1.5px solid var(--line); background:#fff;
+    display:flex; flex-direction:column; align-items:center; gap:6px; transition:all .15s;
+  }
+  .range-box .rb-icon{ font-size:22px; }
+  .range-box .rb-label{ font-size:12px; font-weight:700; color:var(--ink-soft); }
+  .range-box.selected{ background:var(--ink); border-color:var(--ink); box-shadow:0 4px 14px rgba(18,35,63,0.28); }
+  .range-box.selected .rb-label{ color:#fff; }
+
+  .topic-perf-item{
+    display:flex; justify-content:space-between; align-items:center; background:#fff; border-radius:12px;
+    padding:11px 14px; margin-bottom:8px; border-left:4px solid var(--line);
+  }
+  .topic-perf-name{ font-size:12.5px; font-weight:700; }
+  .topic-perf-name .tp-subject{ display:block; font-size:10px; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:.03em; margin-bottom:2px; }
+  .topic-perf-stats{ text-align:right; }
+  .topic-perf-stats .tp-count{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; }
+  .topic-perf-stats .tp-rate{ font-size:10.5px; color:var(--ink-soft); margin-top:1px; }
+
+  .dark-dash-card{
+    background:linear-gradient(165deg, #182338, #0F1A2C); border-radius:20px; padding:16px;
+    margin-bottom:16px; box-shadow:0 10px 26px rgba(18,35,63,0.28);
+  }
+  .dark-dash-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .dark-tile{ background:rgba(255,255,255,0.04); border-radius:14px; padding:14px; }
+  .dark-tile-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .dark-tile-head span:first-child{ font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:rgba(255,255,255,0.55); }
+  .dark-tile-icon{ width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+  .dark-tile-num{ font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:#fff; line-height:1; }
+  .dark-tile-sub{ font-size:10.5px; color:rgba(255,255,255,0.5); margin-top:5px; }
+  .dark-tile-bar-bg{ background:rgba(255,255,255,0.10); border-radius:6px; height:6px; overflow:hidden; margin-top:8px; }
+  .dark-tile-bar-fill{ height:100%; border-radius:6px; transition:width .4s; }
+  .class-lb-row{ display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:rgba(255,255,255,0.05); border-radius:10px; margin-bottom:6px; }
+  .class-lb-row .lb-name{ font-size:12.5px; font-weight:700; color:#fff; }
+  .class-lb-row .lb-num{ font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:700; color:#3DDCB0; }
+  .class-attn-row{ display:flex; align-items:center; justify-content:space-between; padding:8px 10px; background:rgba(228,87,46,0.14); border-radius:10px; margin-bottom:6px; }
+  .class-attn-row .at-name{ font-size:12.5px; font-weight:700; color:#fff; }
+  .class-attn-row .at-sub{ font-size:10.5px; color:rgba(255,255,255,0.6); }
+
+  .subj-perf-item{ background:#182338; border-radius:16px; padding:14px 16px; margin-bottom:10px; border-left:none; }
+  .subj-perf-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .subj-perf-name{ font-weight:700; font-size:13.5px; color:#fff; display:flex; align-items:center; gap:6px; }
+  .subj-perf-rate{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:11.5px; padding:4px 10px; border-radius:10px; color:#fff; }
+  .subj-perf-sub{ font-size:11.5px; color:rgba(255,255,255,0.55); margin-bottom:9px; }
+  .subj-perf-bar-bg{ background:rgba(255,255,255,0.10); border-radius:6px; height:7px; overflow:hidden; }
+  .subj-perf-bar-fill{ height:100%; border-radius:6px; }
+  .tab-bar{
+    position:fixed; bottom:0; left:0; right:0; z-index:150;
+    background:var(--ink); display:flex; padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow:0 -4px 16px rgba(0,0,0,0.15);
+  }
+  .tab-bar-btn{
+    flex:1; background:none; border:none; color:rgba(255,255,255,0.5); font-size:10.5px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; border-radius:12px;
+    transition:background .15s, color .15s;
+  }
+  .tab-bar-btn .tab-bar-icon{ font-size:19px; }
+  .tab-bar-btn.active{ color:#fff; }
+  .tab-bar-btn[data-tab="bugun"].active{ background:linear-gradient(150deg, #24A186, var(--accent-deep)); box-shadow:0 2px 8px rgba(31,138,117,0.45); }
+  .tab-bar-btn[data-tab="rozet"].active{ background:linear-gradient(150deg, #8577DB, var(--violet)); box-shadow:0 2px 8px rgba(110,93,198,0.45); }
+  .tab-bar-btn[data-tab="gecmis"].active{ background:linear-gradient(150deg, #FFC233, var(--amber)); box-shadow:0 2px 8px rgba(232,161,0,0.45); }
+  .tab-bar-btn[data-tab="th-ogrenciler"].active{ background:linear-gradient(150deg, #24A186, var(--accent-deep)); box-shadow:0 2px 8px rgba(31,138,117,0.45); }
+  .tab-bar-btn[data-tab="th-ekle"].active{ background:linear-gradient(150deg, #8577DB, var(--violet)); box-shadow:0 2px 8px rgba(110,93,198,0.45); }
+  .tab-bar-btn[data-tab="th-genel"].active{ background:linear-gradient(150deg, #FFC233, var(--amber)); box-shadow:0 2px 8px rgba(232,161,0,0.45); }
+  @keyframes tab-fade-in{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+  .tab-content{ animation:tab-fade-in .25s ease-out; }
+  .badge-tile{ text-align:center; padding:10px 6px; border-radius:14px; }
+  .badge-tile .b-icon{
+    width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 6px; font-size:20px;
+  }
+  .badge-tile.earned{ background:rgba(110,93,198,0.10); }
+  .badge-tile.earned .b-icon{ background:linear-gradient(150deg, #8577DB, var(--violet)); box-shadow:0 2px 8px rgba(110,93,198,0.35); }
+  .badge-tile.locked{ opacity:.45; }
+  .badge-tile.locked .b-icon{ background:var(--paper); border:1.5px dashed var(--line); }
+  .badge-tile .b-name{ font-size:10px; font-weight:700; color:var(--ink); line-height:1.25; }
+  .badge-tile .b-req{ font-size:9px; color:var(--ink-soft); margin-top:1px; }
+  .roster-list{ display:flex; flex-direction:column; gap:10px; }
+  .roster-card{
+    background:var(--card); border-radius:18px; padding:14px 16px; border:none;
+    box-shadow:0 1px 3px rgba(18,35,63,0.05); cursor:pointer; transition:transform .12s, box-shadow .12s;
+  }
+  .roster-card:hover{ box-shadow:0 4px 14px rgba(18,35,63,0.10); transform:translateY(-1px); }
+  .roster-card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:6px; }
+  .roster-card-head b{ font-size:15px; }
+  .roster-stats-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(74px, 1fr)); gap:8px; }
+  .rstat{ text-align:center; }
+  .rstat-label{ font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:4px; font-weight:700; }
+  .stale{ color:var(--danger) !important; }
+  .detail-row td{ background:#F7F9F8; padding:14px 18px 18px; }
+  .mini-mosaic{ display:flex; gap:6px; }
+  .mini-mosaic .mday{ text-align:center; }
+  .mini-mosaic .msq{ width:22px; height:22px; border-radius:5px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700; margin-bottom:4px; }
+  .mini-mosaic .msq.zero{ background:var(--line); color:var(--ink-soft); }
+  .mini-mosaic .mlbl{ font-size:9.5px; color:var(--ink-soft); text-transform:uppercase; }
+
+  .hidden{ display:none !important; }
+  .loading{ text-align:center; padding:60px 20px; color:var(--ink-soft); font-size:14px; }
+  .spinner{
+    width:28px; height:28px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--accent);
+    margin:0 auto 14px; animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  /* offline banner */
+  .offline-banner{
+    position:fixed; top:0; left:0; right:0; background:var(--coral); color:#fff; text-align:center;
+    font-size:12.5px; font-weight:700; padding:8px; z-index:200;
+  }
+
+  /* toasts */
+  .toast-wrap{ position:fixed; top:16px; right:16px; z-index:300; display:flex; flex-direction:column; gap:8px; max-width:calc(100% - 32px); }
+  .toast{
+    background:var(--ink); color:#fff; padding:11px 16px; border-radius:10px; font-size:13.5px; font-weight:600;
+    box-shadow:0 6px 18px rgba(18,35,63,0.25); display:flex; align-items:center; gap:8px;
+    animation: toast-in .25s ease-out;
+  }
+  .toast.ok{ background:var(--accent-deep); }
+  .toast.err{ background:var(--danger); }
+  @keyframes toast-in{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:translateY(0); } }
+
+  /* retry */
+  .retry-btn{ background:var(--ink); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:700; margin-top:8px; }
+
+  /* streak pulse */
+  .icon-circle.active{ animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); } }
+
+  /* subject color dots */
+  .subj-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed; top:-10px; font-size:18px; z-index:250; pointer-events:none;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall{
+    to{ transform: translateY(110vh) rotate(360deg); opacity:0.2; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-mark" style="overflow:hidden;"><img src="icons/logo-mark.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-family:Fraunces,serif;color:#fff;font-weight:600;font-size:12px;line-height:1.25;text-align:center;padding:4px;&quot;>Oğuz<br>Hoca</span>';" style="width:100%; height:100%; object-fit:contain;"></div>
+    <h1>Soru Defteri</h1>
+    <p class="sub">Çocuğunuzun her gün çözdüğü soruları kaydedin, LGS hazırlığındaki ilerlemesini takip edin.</p>
+    <div id="loginErr" class="err"></div>
+
+    <div id="nameField" class="field hidden">
+      <label>Öğrencinin Adı Soyadı</label>
+      <input type="text" id="regName" placeholder="Örn. Ayşe Yılmaz" autocomplete="name">
+    </div>
+    <div id="gradeField" class="field hidden">
+      <label>Sınıf</label>
+      <select id="regGrade">
+        <option value="5">5. Sınıf</option>
+        <option value="6">6. Sınıf</option>
+        <option value="7">7. Sınıf</option>
+        <option value="8" selected>8. Sınıf</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>E-posta (veli)</label>
+      <input type="email" id="authEmail" placeholder="ornek@mail.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Şifre</label>
+      <input type="password" id="authPass" placeholder="En az 6 karakter" autocomplete="current-password">
+    </div>
+    <div style="text-align:right; margin:-6px 0 14px;">
+      <button class="btn-ghost" id="forgotPassBtn" style="padding:2px; font-size:12px;">Şifremi unuttum</button>
+    </div>
+    <div id="privacyNotice" class="field hidden" style="background:var(--paper); border-radius:12px; padding:12px 14px; margin-top:2px;">
+      <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:6px;">🔒 Verilerin Kullanımı</div>
+      <div style="font-size:12px; color:var(--ink-soft); line-height:1.6; margin-bottom:10px;">
+        Bu uygulamaya kaydolurken çocuğunuzun adı, sınıfı ve günlük çalışma/soru kayıtları,
+        öğretmeniyle paylaşılmak üzere Google Firebase sunucularında saklanır. Veriler yalnızca
+        siz ve öğretmeniniz tarafından görülür, üçüncü taraflarla paylaşılmaz. Kaydınızın
+        silinmesini istediğinizde öğretmeninizle iletişime geçmeniz yeterlidir.
+      </div>
+      <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--ink); cursor:pointer; min-width:0;">
+        <input type="checkbox" id="privacyConsent" style="width:auto; margin-top:2px; flex-shrink:0;">
+        <span style="flex:1; min-width:0; word-wrap:break-word;">Yukarıdaki bilgilendirmeyi okudum, verilerimin bu şekilde kullanılmasını kabul ediyorum.</span>
+      </label>
+    </div>
+    <button class="btn btn-primary" id="authSubmit">Giriş Yap</button>
+    <div class="toggle-mode">
+      <button class="btn-ghost" id="toggleModeBtn">Hesabınız yok mu? Kayıt olun</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= STUDENT VIEW ================= -->
+<div id="studentView" class="shell hidden" style="padding-bottom:90px;">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <div style="width:26px; height:26px; border-radius:8px; overflow:hidden; flex-shrink:0; background:var(--ink); display:flex; align-items:center; justify-content:center;">
+        <img src="icons/logo-mark.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;color:#fff;font-size:9px;font-weight:700;&quot;>SD</span>';" style="width:100%; height:100%; object-fit:contain;">
+      </div>
+      <div class="who"><b id="stuNameTop"></b> <span id="stuGradeTop" style="color:var(--ink-soft); font-weight:400;"></span> için giriş</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button class="signout" id="editProfileBtn" style="text-decoration:none;">✎ Profil</button>
+      <button class="signout" id="signOutBtn1">Çıkış yap</button>
+    </div>
+  </div>
+
+  <div id="editProfileModal" class="hidden" style="position:fixed; inset:0; background:rgba(18,35,63,0.55); z-index:400; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:#fff; border-radius:20px; max-width:360px; width:100%; padding:26px 24px;">
+      <h2 style="font-size:17px; margin:0 0 16px;">Profili düzenle</h2>
+      <div class="entry-field">
+        <label class="entry-label">Öğrenci Adı Soyadı</label>
+        <input type="text" id="editProfName" style="width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC;">
+      </div>
+      <div class="entry-field">
+        <label class="entry-label">Sınıf</label>
+        <select id="editProfGrade" style="width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC;">
+          <option value="5">5. Sınıf</option>
+          <option value="6">6. Sınıf</option>
+          <option value="7">7. Sınıf</option>
+          <option value="8">8. Sınıf</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button id="editProfCancelBtn" style="flex:1; padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink-soft); font-weight:700; font-size:13.5px;">Vazgeç</button>
+        <button id="editProfSaveBtn" style="flex:1; padding:12px; border-radius:10px; border:none; background:var(--ink); color:#fff; font-weight:700; font-size:13.5px;">Kaydet</button>
+      </div>
+      <div class="save-note" id="editProfNote"></div>
+    </div>
+  </div>
+
+  <div id="tab-bugun" class="tab-content">
+    <div id="catchupBanner" class="hidden" style="background:#FFF4E5; border:1px solid #F4D9A8; color:#8A5A00; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <span id="catchupText"></span>
+      <button id="catchupBtn" style="background:#8A5A00; color:#fff; border:none; border-radius:7px; padding:6px 12px; font-size:12px; font-weight:700; white-space:nowrap;">Şimdi ekle</button>
+    </div>
+
+    <div id="weakTopicsCard" class="card c-coral hidden">
+      <h2><span class="card-icon c-coral">⚠️</span><span class="title-stack"><span class="eyebrow">Bu Hafta (Pzt–Paz)</span>Tekrar Etmen Gereken Konular</span></h2>
+      <div id="weakTopicsList"></div>
+    </div>
+
+    <div class="hero">
+      <div class="greet" id="heroGreet">Bugün nasıl gidiyor?</div>
+      <div class="date" id="heroDate"></div>
+      <div class="hero-stats">
+        <div class="hero-stat-tile" style="background:#BFEEDF;">
+          <div class="icon-circle" style="background:linear-gradient(150deg, #24A186, var(--accent-deep));">🔢</div>
+          <div class="num" id="heroToday" style="color:#0F5C4C;">0</div>
+          <div class="lbl" style="color:#0F5C4C; opacity:1;">Bugün soru</div>
+        </div>
+        <div class="hero-stat-tile" style="background:#DCD5F8;">
+          <div class="icon-circle" style="background:linear-gradient(150deg, #8577DB, var(--violet));">📅</div>
+          <div class="num" id="heroWeek" style="color:#40357F;">0</div>
+          <div class="lbl" style="color:#40357F; opacity:1;">Bu hafta soru</div>
+        </div>
+        <div class="hero-stat-tile" style="background:#FFD9C7;">
+          <div class="icon-circle" style="background:linear-gradient(150deg, #F17A50, var(--coral));">⏱️</div>
+          <div class="num" id="heroMinutes" style="color:#963217;">0</div>
+          <div class="lbl" style="color:#963217; opacity:1;">Bu hafta dk</div>
+        </div>
+        <div class="hero-stat-tile" style="background:#FFEAB0;">
+          <div class="icon-circle" id="heroStreakIcon" style="background:linear-gradient(150deg, #FFC233, var(--amber));">🔥</div>
+          <div class="num" id="heroStreak" style="color:#7A4C00;">0</div>
+          <div class="lbl" style="color:#7A4C00; opacity:1;">Seri (gün)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card c-coral" id="entryCard">
+      <h2><span class="card-icon c-coral">✍️</span><span class="title-stack"><span class="eyebrow">Giriş yapılan gün</span>Hangi gün için giriş yapıyorsun?</span></h2>
+
+      <div class="entry-field">
+        <label class="entry-label">Tarih</label>
+        <div style="display:flex; gap:8px;">
+          <input type="date" id="entryDate" style="flex:1; min-width:0; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC;">
+          <button type="button" class="quick-day-btn" id="quickToday">Bugün</button>
+          <button type="button" class="quick-day-btn" id="quickYesterday">Dün</button>
+        </div>
+      </div>
+
+      <div class="entry-field">
+        <label class="entry-label">Ders</label>
+        <div class="subject-chip-grid" id="subjectChipGrid"></div>
+      </div>
+
+      <div class="entry-field">
+        <label class="entry-label">Konu <span style="text-transform:none; font-weight:400; color:var(--ink-soft);">(opsiyonel)</span></label>
+        <select id="subjTopicSelect" style="width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC;"></select>
+        <input type="text" id="subjTopicCustom" placeholder="Konu adını yaz" class="hidden" style="width:100%; margin-top:8px; padding:11px 12px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC;">
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <div class="entry-field" style="flex:1;">
+          <label class="entry-label" style="color:#7EE8C4;">Doğru</label>
+          <input type="number" id="subjCorrect" min="0" placeholder="0" style="width:100%; padding:11px 8px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC; text-align:center;">
+        </div>
+        <div class="entry-field" style="flex:1;">
+          <label class="entry-label" style="color:#FFA894;">Yanlış</label>
+          <input type="number" id="subjWrong" min="0" placeholder="0" style="width:100%; padding:11px 8px; border-radius:10px; border:1.5px solid var(--line); font-size:14px; background:#FBFCFC; text-align:center;">
+        </div>
+      </div>
+
+      <div class="entry-field">
+        <label class="entry-label">Süre (dk)</label>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="dur-chip" data-min="15">15 dk</button>
+          <button type="button" class="dur-chip" data-min="30">30 dk</button>
+          <button type="button" class="dur-chip" data-min="45">45 dk</button>
+          <button type="button" class="dur-chip" data-min="60">60 dk</button>
+          <input type="number" id="subjMinutes" min="1" placeholder="Diğer" style="flex:1; min-width:0; padding:11px 6px; border-radius:10px; border:1.5px solid var(--line); font-size:13px; background:#FBFCFC; text-align:center;">
+        </div>
+      </div>
+
+      <button id="addSubjBtn" style="width:100%; padding:12px; border-radius:10px; border:none; background:linear-gradient(150deg, #24A186, var(--accent-deep)); color:#fff; font-weight:700; font-size:14px; margin-top:4px; box-shadow:0 3px 10px rgba(31,138,117,0.30);">+ Kayıt ekle</button>
+
+      <div class="chip-list" id="chipList" style="margin-top:16px;"></div>
+      <div class="save-note" id="formTotal" style="margin-bottom:10px;"></div>
+
+      <div class="entry-field">
+        <label class="entry-label">Genel not <span style="text-transform:none; font-weight:400; color:var(--ink-soft);">(opsiyonel)</span></label>
+        <textarea id="dayNote" placeholder="Bugün nasıl geçti, eklemek istediğin bir şey var mı?"></textarea>
+      </div>
+
+      <div class="save-row">
+        <button class="btn btn-primary" id="saveDayBtn">Bu günü kaydet</button>
+      </div>
+      <div class="save-note" id="saveNote"></div>
+    </div>
+
+    <div class="card c-teal" id="goalCard">
+      <h2><span class="card-icon c-teal">🎯</span><span class="title-stack"><span class="eyebrow">Bu hafta</span>Haftalık hedef</span></h2>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+        <div><span id="goalCurrentText" class="stat-pill c-teal">0</span> <span style="color:var(--ink-soft); font-size:12px; margin:0 4px;">/</span> <span id="goalTargetText" class="stat-pill c-neutral">150</span> <span style="color:var(--ink-soft); font-size:12px;">soru</span></div>
+        <button class="btn-ghost" id="editGoalBtn" style="padding:2px; font-size:12px;">✎ Hedefi değiştir</button>
+      </div>
+      <div style="background:var(--paper); border-radius:8px; height:10px; overflow:hidden;">
+        <div id="goalBar" style="height:100%; background:var(--accent); width:0%; transition:width .4s;"></div>
+      </div>
+      <div id="goalEditRow" class="hidden" style="display:flex; gap:8px; margin-top:12px;">
+        <input type="number" id="goalInput" min="1" placeholder="Yeni hedef (soru)" style="flex:1; padding:9px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC;">
+        <button id="saveGoalBtn" style="border-radius:9px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:13px; padding:0 16px;">Kaydet</button>
+      </div>
+    </div>
+
+    <div id="teacherCommentsCard" class="card c-amber hidden">
+      <h2><span class="card-icon c-amber">👨‍🏫</span><span class="title-stack"><span class="eyebrow">Öğretmeninden</span>Yorumların</span></h2>
+      <div id="teacherCommentsList"></div>
+    </div>
+  </div>
+
+  <div id="tab-rozet" class="tab-content hidden">
+    <div class="card c-violet">
+      <h2><span class="card-icon c-violet">🏅</span><span class="title-stack"><span class="eyebrow" id="badgesSubtitle">Yükleniyor…</span>Başarılarım</span></h2>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </div>
+
+  <div id="tab-gecmis" class="tab-content hidden">
+    <div class="card c-amber">
+      <h2><span class="card-icon c-amber">🔍</span><span class="title-stack"><span class="eyebrow">Filtre</span>Derse göre süz</span></h2>
+      <div class="subject-chip-grid" id="historyFilterChips"></div>
+    </div>
+
+    <div class="range-box-row" id="rangeFilterRow">
+      <button type="button" class="range-box" data-range="today"><span class="rb-icon">📆</span><span class="rb-label">Günlük</span></button>
+      <button type="button" class="range-box selected" data-range="week"><span class="rb-icon">🗓️</span><span class="rb-label">Haftalık</span></button>
+      <button type="button" class="range-box" data-range="month"><span class="rb-icon">📅</span><span class="rb-label">Aylık</span></button>
+    </div>
+
+    <div class="dark-dash-card">
+      <div class="dark-dash-grid">
+        <div class="dark-tile">
+          <div class="dark-tile-head"><span>Çözülen Soru</span><span class="dark-tile-icon" style="background:rgba(31,138,117,0.18); color:#3DDCB0;">📘</span></div>
+          <div class="dark-tile-num" id="ovTotalSolved">0</div>
+          <div class="dark-tile-sub" id="ovAnswerBreakdown">—</div>
+        </div>
+        <div class="dark-tile">
+          <div class="dark-tile-head"><span>Çalışma Süresi</span><span class="dark-tile-icon" style="background:rgba(110,93,198,0.18); color:#B3A6F5;">⏱️</span></div>
+          <div class="dark-tile-num" id="ovTotalTime">0dk</div>
+          <div class="dark-tile-sub">Toplam odak süresi</div>
+        </div>
+        <div class="dark-tile">
+          <div class="dark-tile-head"><span>Başarı Oranı</span><span class="dark-tile-icon" style="background:rgba(31,138,117,0.18); color:#3DDCB0;">✅</span></div>
+          <div class="dark-tile-num" id="ovSuccessRate">—</div>
+          <div class="dark-tile-sub" id="ovSuccessNote">Henüz veri yok</div>
+        </div>
+        <div class="dark-tile">
+          <div class="dark-tile-head"><span>Haftalık Hedef</span><span class="dark-tile-icon" style="background:rgba(232,161,0,0.18); color:#FFC233;">🎯</span></div>
+          <div class="dark-tile-num" id="ovGoalPct">%0</div>
+          <div class="dark-tile-sub" id="ovGoalSub">0 / 150</div>
+          <div class="dark-tile-bar-bg"><div class="dark-tile-bar-fill" id="ovGoalBar" style="width:0%; background:linear-gradient(90deg, #8577DB, var(--violet));"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border:none; box-shadow:none; padding:18px 4px 8px;">
+      <h2 style="margin-bottom:12px;"><span class="title-stack"><span class="eyebrow" id="subjPerfEyebrow">Bu hafta</span>Ders Bazlı Performans</span></h2>
+      <div id="subjectPerfList"></div>
+    </div>
+
+    <div class="card" style="border:none; box-shadow:none; padding:4px 4px 8px;">
+      <h2 style="margin-bottom:12px;"><span class="title-stack"><span class="eyebrow">Konu Analizi</span>Konu Bazlı Performans</span></h2>
+      <div id="topicPerfList"></div>
+    </div>
+
+    <div class="card c-teal">
+      <h2><span class="card-icon c-teal">🟩</span><span class="title-stack"><span class="eyebrow">Bu Hafta (Pzt–Paz)</span>Soru mozaiği</span></h2>
+      <div class="mosaic" id="mosaic"></div>
+      <div class="save-row" style="margin-top:16px;">
+        <button class="btn" id="downloadReportBtn" style="background:linear-gradient(150deg, #8577DB, var(--violet)); color:#fff; box-shadow:0 3px 10px rgba(110,93,198,0.30);">📄 Haftalık raporu indir (PDF)</button>
+      </div>
+      <div class="save-note" id="reportNote"></div>
+    </div>
+
+    <div class="card c-violet">
+      <h2><span class="card-icon c-violet">📈</span><span class="title-stack"><span class="eyebrow">Son 30 gün</span>Aylık trend</span></h2>
+      <div id="trendChart"></div>
+    </div>
+
+    <div class="card c-amber">
+      <h2><span class="card-icon c-amber">🗂️</span><span class="title-stack"><span class="eyebrow">Geçmiş</span>Son kayıtlar</span></h2>
+      <div id="historyList"><div class="empty-rich"><div class="icon">📝</div><div class="title">Henüz kayıt yok</div><div class="sub">İlk günü yukarıdan ekleyince burada listelenecek</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="studentTabBar" class="tab-bar hidden">
+  <button class="tab-bar-btn active" data-tab="bugun"><span class="tab-bar-icon">🏠</span>Bugün</button>
+  <button class="tab-bar-btn" data-tab="rozet"><span class="tab-bar-icon">🏅</span>Rozetler</button>
+  <button class="tab-bar-btn" data-tab="gecmis"><span class="tab-bar-icon">📊</span>Geçmiş</button>
+</div>
+
+<!-- ================= TEACHER VIEW ================= -->
+<div id="teacherView" class="shell wide hidden" style="padding-bottom:90px;">
+  <div class="topbar">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <div style="width:26px; height:26px; border-radius:8px; overflow:hidden; flex-shrink:0; background:var(--ink); display:flex; align-items:center; justify-content:center;">
+        <img src="icons/logo-mark.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;color:#fff;font-size:9px;font-weight:700;&quot;>SD</span>';" style="width:100%; height:100%; object-fit:contain;">
+      </div>
+      <div class="who">Öğretmen paneli <span style="opacity:.5;">·</span> <b id="teacherEmail"></b></div>
+    </div>
+    <button class="signout" id="signOutBtn2">Çıkış yap</button>
+  </div>
+
+  <div id="tab-th-ogrenciler" class="tab-content">
+    <div id="rosterListView">
+      <div class="hero" style="margin-bottom:16px;">
+        <div class="greet">Öğrenci Panosu</div>
+        <div class="date" id="rosterCount"></div>
+        <div class="hero-stats">
+          <div class="hero-stat-tile filter-tile" id="filterAllTile" style="background:#BFEEDF; cursor:pointer;">
+            <div class="icon-circle" style="background:linear-gradient(150deg, #24A186, var(--accent-deep));">👥</div>
+            <div class="num" id="thStuCount" style="color:#0F5C4C;">0</div>
+            <div class="lbl" style="color:#0F5C4C; opacity:1;">Toplam öğrenci</div>
+          </div>
+          <div class="hero-stat-tile filter-tile" id="filterActiveTile" style="background:#DCD5F8; cursor:pointer;">
+            <div class="icon-circle" style="background:linear-gradient(150deg, #8577DB, var(--violet));">✅</div>
+            <div class="num" id="thActiveToday" style="color:#40357F;">0</div>
+            <div class="lbl" style="color:#40357F; opacity:1;">Bugün giren</div>
+          </div>
+          <div class="hero-stat-tile" style="background:#FFD9C7;">
+            <div class="icon-circle" style="background:linear-gradient(150deg, #F17A50, var(--coral));">🔢</div>
+            <div class="num" id="thWeekTotal" style="color:#963217;">0</div>
+            <div class="lbl" style="color:#963217; opacity:1;">Hafta toplam soru</div>
+          </div>
+          <div class="hero-stat-tile filter-tile" id="filterStaleTile" style="background:#FFEAB0; cursor:pointer;">
+            <div class="icon-circle" style="background:linear-gradient(150deg, #FFC233, var(--amber));">⚠️</div>
+            <div class="num" id="thStaleCount" style="color:#7A4C00;">0</div>
+            <div class="lbl" style="color:#7A4C00; opacity:1;">2+ gündür yok</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dark-dash-card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:rgba(255,255,255,0.55);">📊 Sınıf Geneli · Bu Hafta</span>
+        </div>
+        <div class="dark-dash-grid" style="margin-bottom:14px;">
+          <div class="dark-tile">
+            <div class="dark-tile-head"><span>Aktif Öğrenci</span><span class="dark-tile-icon" style="background:rgba(31,138,117,0.18); color:#3DDCB0;">✅</span></div>
+            <div class="dark-tile-num" id="classActiveRatio">0/0</div>
+            <div class="dark-tile-sub">Bu hafta giren</div>
+          </div>
+          <div class="dark-tile">
+            <div class="dark-tile-head"><span>Ort. Soru</span><span class="dark-tile-icon" style="background:rgba(110,93,198,0.18); color:#B3A6F5;">📘</span></div>
+            <div class="dark-tile-num" id="classAvgPerStudent">0</div>
+            <div class="dark-tile-sub">Öğrenci başına / hafta</div>
+          </div>
+        </div>
+
+        <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:rgba(255,255,255,0.5); margin-bottom:8px;">🏅 Lider Tablosu</div>
+        <div id="classLeaderboard" style="margin-bottom:14px;"></div>
+
+        <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:rgba(255,255,255,0.5); margin-bottom:8px;">⚠️ Takip Gerekenler</div>
+        <div id="classNeedsAttention"></div>
+      </div>
+
+      <div class="entry-field" style="margin-bottom:12px;">
+        <input type="text" id="rosterSearch" placeholder="🔍 Öğrenci ara..." style="width:100%; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line); font-size:14px; background:#fff;">
+      </div>
+      <div id="rosterBody" class="roster-list"><div class="loading"><div class="spinner"></div>Yükleniyor…</div></div>
+    </div>
+
+    <div id="studentDetailPage" class="hidden">
+      <button id="backToRosterBtn" style="background:none; border:none; color:var(--ink-soft); font-size:13.5px; font-weight:700; padding:0 0 14px; display:flex; align-items:center; gap:6px;">← Öğrencilere dön</button>
+      <div id="studentDetailContent"></div>
+    </div>
+  </div>
+
+  <div id="tab-th-ekle" class="tab-content hidden">
+    <div class="card c-violet">
+      <h2><span class="card-icon c-violet">➕</span><span class="title-stack"><span class="eyebrow">Manuel ekleme</span>Yeni öğrenci hesabı oluştur</span></h2>
+      <div class="row-add" style="flex-wrap:wrap;">
+        <input type="text" id="newStuName" placeholder="Öğrenci adı soyadı" style="flex:1.3; min-width:160px; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC;">
+        <select id="newStuGrade" style="flex:0.6; min-width:90px; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC;">
+          <option value="5">5. Sınıf</option>
+          <option value="6">6. Sınıf</option>
+          <option value="7">7. Sınıf</option>
+          <option value="8" selected>8. Sınıf</option>
+        </select>
+        <input type="email" id="newStuEmail" placeholder="Veli e-postası" style="flex:1.3; min-width:160px; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC;">
+        <input type="text" id="newStuPass" placeholder="Geçici şifre" style="flex:0.9; min-width:110px; padding:10px 10px; border-radius:9px; border:1.5px solid var(--line); font-size:13.5px; background:#FBFCFC;">
+        <button id="addStudentBtn" style="flex:0.7; min-width:90px; border-radius:9px; border:none; background:linear-gradient(150deg, #8577DB, var(--violet)); color:#fff; font-weight:700; font-size:13px; box-shadow:0 3px 10px rgba(110,93,198,0.30);">Ekle</button>
+      </div>
+      <div class="save-note" id="addStudentNote"></div>
+    </div>
+  </div>
+
+  <div id="tab-th-genel" class="tab-content hidden">
+    <div class="card c-violet">
+      <h2><span class="card-icon c-violet">📈</span><span class="title-stack"><span class="eyebrow">Son 30 gün</span>Sınıf Trend Grafiği</span></h2>
+      <div id="classTrendChart"></div>
+    </div>
+
+    <div class="card" style="border:none; box-shadow:none; padding:4px 4px 8px;">
+      <h2 style="margin-bottom:12px;"><span class="title-stack"><span class="eyebrow">Son 30 gün</span>Sınıf Ders Bazlı Performans</span></h2>
+      <div id="classSubjectPerfList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="teacherTabBar" class="tab-bar hidden">
+  <button class="tab-bar-btn active" data-tab="th-ogrenciler"><span class="tab-bar-icon">👥</span>Öğrenciler</button>
+  <button class="tab-bar-btn" data-tab="th-genel"><span class="tab-bar-icon">📈</span>Genel Bakış</button>
+  <button class="tab-bar-btn" data-tab="th-ekle"><span class="tab-bar-icon">➕</span>Ekle</button>
+</div>
+
+<div id="offlineBanner" class="offline-banner hidden">📡 İnternet bağlantısı yok — girişlerin bağlantı gelince kaydedilir</div>
+<div id="toastWrap" class="toast-wrap"></div>
+
+<div id="welcomeModal" class="hidden" style="position:fixed; inset:0; background:rgba(18,35,63,0.55); z-index:400; display:flex; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#fff; border-radius:18px; max-width:400px; width:100%; padding:28px 26px; text-align:center;">
+    <div style="width:64px; height:64px; margin:0 auto 16px; overflow:hidden; border-radius:12px; background:var(--ink); display:flex; align-items:center; justify-content:center;">
+      <img src="icons/logo-mark.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-family:Fraunces,serif;color:#fff;font-weight:600;font-size:11px;line-height:1.25;text-align:center;padding:4px;&quot;>Oğuz<br>Hoca</span>';" style="width:100%; height:100%; object-fit:contain;">
+    </div>
+    <h2 style="font-size:19px; margin:0 0 10px;">Soru Defteri'ne hoş geldin</h2>
+    <p style="font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin:0 0 20px;">
+      Her gün, çocuğunun çözdüğü soruları ve çalıştığı konuları buradan kaydet.
+      Öğretmeni gelişimini buradan takip edecek, sen de haftalık raporunu PDF olarak indirebileceksin.
+    </p>
+    <button class="btn btn-primary" id="welcomeCloseBtn" style="width:100%;">Anladım, başlayalım</button>
+  </div>
+</div>
+
+<div id="loadingScreen" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--ink); color:#fff;">
+  <div style="width:64px; height:64px; margin-bottom:18px; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+    <img src="icons/logo-mark.png" alt="" onerror="this.style.display='none'; this.parentElement.innerHTML='<span style=&quot;font-family:Fraunces,serif;color:#fff;font-weight:600;font-size:12px;line-height:1.25;text-align:center;padding:4px;&quot;>Oğuz<br>Hoca</span>';" style="width:100%; height:100%; object-fit:contain;">
+  </div>
+  <div style="width:24px; height:24px; border-radius:50%; border:2.5px solid rgba(255,255,255,0.2); border-top-color:#fff; animation:spin .8s linear infinite; margin-bottom:12px;"></div>
+  <div style="font-size:13px; opacity:.7;">Soru Defteri yükleniyor…</div>
+</div>
+
+<!-- Offscreen template used to render the weekly PDF report (captured via html2canvas) -->
+<div id="reportTemplate" style="position:fixed; left:-9999px; top:0; width:794px; background:#fff; font-family:'Manrope',sans-serif; color:#12233F;">
+  <div style="background:linear-gradient(135deg, #1E3A66, #12233F); color:#fff; padding:32px 40px 26px; display:flex; align-items:center; gap:16px;">
+    <div style="width:46px; height:46px; border-radius:12px; overflow:hidden; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+      <img src="icons/logo-mark.png" alt="" onerror="this.style.display='none';" style="width:100%; height:100%; object-fit:contain;">
+    </div>
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; opacity:.6; margin-bottom:4px;">Soru Defteri · Haftalık Rapor</div>
+      <div style="font-family:'Fraunces',serif; font-weight:600; font-size:24px; margin-bottom:2px;" id="rptName"></div>
+      <div style="font-size:12.5px; opacity:.7;" id="rptRange"></div>
+    </div>
+  </div>
+  <div style="padding:26px 40px;">
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:24px;">
+      <div style="background:#BFEEDF; border-radius:14px; padding:14px; text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:#0F5C4C;" id="rptTotal">0</div>
+        <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:#0F5C4C; margin-top:4px; font-weight:700;">Toplam soru</div>
+      </div>
+      <div style="background:#DCD5F8; border-radius:14px; padding:14px; text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:#40357F;" id="rptAvg">0</div>
+        <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:#40357F; margin-top:4px; font-weight:700;">Günlük ortalama</div>
+      </div>
+      <div style="background:#FFEAB0; border-radius:14px; padding:14px; text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:#7A4C00;" id="rptStreak">0</div>
+        <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:#7A4C00; margin-top:4px; font-weight:700;">Aktif gün serisi</div>
+      </div>
+      <div style="background:#FFD9C7; border-radius:14px; padding:14px; text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:#963217;" id="rptMinutes">0</div>
+        <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:.03em; color:#963217; margin-top:4px; font-weight:700;">Toplam süre (dk)</div>
+      </div>
+    </div>
+
+    <div style="font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin-bottom:10px;">📚 Derslere göre dağılım</div>
+    <div id="rptSubjectBody" style="margin-bottom:26px;"></div>
+
+    <div style="font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin-bottom:10px;">🗂️ Günlük dökümü</div>
+    <div id="rptDayList"></div>
+
+    <div style="margin-top:28px; padding-top:14px; border-top:1px solid #DCE2E2; font-size:10px; color:#5C6B80;">
+      Bu rapor Soru Defteri uygulaması tarafından <span id="rptGenDate"></span> tarihinde oluşturulmuştur.
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* =======================================================================
+   AYARLAR — Kendi Firebase projenle değiştir
+   ======================================================================= */
+var firebaseConfig = {
+  apiKey: "AIzaSyDLpAZIir2FbxZh3rb2dMw0CO1uv5Ud1iM",
+  authDomain: "lgs-takip-35b46.firebaseapp.com",
+  projectId: "lgs-takip-35b46",
+  storageBucket: "lgs-takip-35b46.firebasestorage.app",
+  messagingSenderId: "440515567867",
+  appId: "1:440515567867:web:e31665502ff9c3edc0905e"
+};
+
+// Öğretmen (senin) giriş yaptığın e-posta buraya birebir aynı yazılmalı.
+// Firestore kurallarındaki isTeacher() da bu adresi kontrol ediyor.
+var TEACHER_EMAIL = "oguzleylek40@gmail.com";
+
+/* ======================================================================= */
+
+var auth, db;
+try {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err){
+    // birden fazla sekme açıksa ya da tarayıcı desteklemiyorsa sessizce geç,
+    // uygulama yine çalışır, sadece çevrimdışı kalıcılık devre dışı kalır
+    console.log("Çevrimdışı kalıcılık etkinleştirilemedi:", err.code);
+  });
+  updateOnlineStatus();
+} catch (initErr){
+  console.error(initErr);
+  document.getElementById("loadingScreen").innerHTML =
+    '<div style="max-width:320px; text-align:center; padding:20px;">' +
+    '<div style="font-size:28px; margin-bottom:10px;">⚠️</div>' +
+    '<div style="font-weight:700; margin-bottom:6px;">Uygulama başlatılamadı</div>' +
+    '<div style="font-size:12.5px; opacity:.75;">Firebase ayarları eksik veya hatalı görünüyor. Sayfayı yenilemeyi dene, sorun devam ederse geliştiriciyle iletişime geç.</div>' +
+    '</div>';
+}
+
+window.addEventListener("unhandledrejection", function(event){
+  console.error("Yakalanmamış hata:", event.reason);
+  if (typeof showToast === "function"){
+    showToast("Beklenmedik bir hata oluştu, sayfayı yenilemeyi dene", "err");
+  }
+});
+
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("service-worker.js").catch(function(err){
+      console.log("Service worker kaydı başarısız (yerel dosya olarak açıldıysa normaldir):", err);
+    });
+  });
+}
+
+var isRegisterMode = false;
+var currentUser = null;
+var currentProfile = null;
+var todaySubjects = []; // [{ subject:"Matematik", topic:"Üslü Sayılar", count:20 }, ...]
+var lastByDate = {};
+
+var DAY_NAMES = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+
+var SUBJECT_STYLES = {
+  "Matematik": { color: "#1F8A75", emoji: "🔢" },
+  "Türkçe / Paragraf": { color: "#E4572E", emoji: "📖" },
+  "Fen Bilimleri": { color: "#6E5DC6", emoji: "🔬" },
+  "Sosyal Bilgiler / T.C. İnkılap": { color: "#E8A100", emoji: "🌍" },
+  "Din Kültürü": { color: "#2A6F97", emoji: "🕌" },
+  "İngilizce": { color: "#C2185B", emoji: "🇬🇧" },
+  "Diğer": { color: "#5C6B80", emoji: "✏️" }
+};
+var SUBJECT_ORDER = ["Matematik", "Türkçe / Paragraf", "Fen Bilimleri", "Sosyal Bilgiler / T.C. İnkılap", "Din Kültürü", "İngilizce"];
+function subjStyle(name){ return SUBJECT_STYLES[name] || SUBJECT_STYLES["Diğer"]; }
+
+var CURRICULUM_TOPICS = {
+  8: {
+    "Matematik": ["Çarpanlar ve Katlar", "Üslü Sayılar", "Kareköklü Sayılar", "Veri Analizi", "Olasılık", "Cebirsel İfadeler ve Özdeşlikler", "Doğrusal Denklemler", "Eşitsizlikler", "Üçgenler", "Dönüşüm Geometrisi", "Eşlik ve Benzerlik", "Katı Cisimler"],
+    "Türkçe / Paragraf": ["Sözcükte Anlam", "Cümlede Anlam", "Paragrafta Anlam", "Fiilimsiler", "Cümlenin Öğeleri", "Fiilde Çatı", "Yazım Kuralları", "Noktalama İşaretleri", "Söz Sanatları"],
+    "Fen Bilimleri": ["Mevsimler ve İklim", "DNA ve Genetik Kod", "Basınç", "Madde ve Endüstri", "Basit Makineler", "Enerji Dönüşümleri", "Elektrik Yükleri ve Enerjisi", "Canlılar ve Enerji İlişkileri"],
+    "Sosyal Bilgiler / T.C. İnkılap": ["Bir Kahraman Doğuyor", "Milli Uyanış", "Milli Bir Destan: Çanakkale", "Kurtuluş Savaşında Cepheler", "Atatürkçülük ve Çağdaşlaşan Türkiye", "Demokratikleşme Çabaları", "Atatürk Dönemi Dış Politika", "Atatürk'ün Ölümü Sonrası Türkiye"],
+    "Din Kültürü": ["Kader İnancı", "Zekat ve Sadaka", "Din ve Hayat", "Hz. Muhammed'in Örnekliği", "Kur'an'a Göre Doğru Bilgi"],
+    "İngilizce": ["Friendship", "Teen Life", "In the Kitchen", "On the Phone", "The Internet", "Adventures", "Tourism", "Chores", "Science", "Natural Forces"]
+  },
+  7: {
+    "Matematik": ["Tam Sayılarla İşlemler", "Rasyonel Sayılar", "Cebirsel İfadeler", "Oran ve Orantı", "Yüzdeler", "Doğrusal Denklemler", "Veri Analizi", "Çember ve Daire", "Dönüşüm Geometrisi", "Prizmalar", "Eşlik ve Benzerlik"],
+    "Türkçe / Paragraf": ["Sözcükte Anlam", "Cümlede Anlam", "Fiilimsiler", "Cümlenin Öğeleri", "Zarf Fiil", "Yazım Kuralları", "Noktalama İşaretleri", "Metin Türleri"],
+    "Fen Bilimleri": ["Güneş Sistemi ve Ötesi", "Hücre ve Bölünmeler", "Kuvvet ve Enerji", "Saf Madde ve Karışımlar", "Işığın Madde ile Etkileşimi", "Elektrik Devreleri"],
+    "Sosyal Bilgiler / T.C. İnkılap": ["İletişim ve İnsan İlişkileri", "Ülkemizde Nüfus", "Zaman İçinde Bilim", "Ekonomi ve Sosyal Hayat", "Osmanlı Devleti Dönemi"],
+    "Din Kültürü": ["Bilgi ve İnanç", "Din ve Hayat", "Hz. Muhammed'in Örnekliği", "Kur'an-ı Kerim ve Özellikleri"],
+    "İngilizce": ["Appearance and Personality", "Sports", "Biographies", "Wild Animals", "Television", "Cooking", "Emergency", "Environment"]
+  },
+  6: {
+    "Matematik": ["Doğal Sayılarla İşlemler", "Kesirlerle İşlemler", "Ondalık Gösterim", "Oran", "Cebirsel İfadeler", "Veri Toplama ve Değerlendirme", "Açılar", "Alan Ölçme", "Çember", "Simetri", "Geometrik Cisimler"],
+    "Türkçe / Paragraf": ["Sözcükte Anlam", "Cümlede Anlam", "Zamirler", "Cümlenin Öğeleri", "Yazım Kuralları", "Noktalama İşaretleri"],
+    "Fen Bilimleri": ["Güneş, Dünya ve Ay", "Vücudumuzdaki Sistemler", "Kuvvet ve Hareket", "Madde ve Isı", "Işık ve Ses", "Elektriğin İletimi"],
+    "Sosyal Bilgiler / T.C. İnkılap": ["Birey ve Toplum", "Kültür ve Miras", "İnsanlar, Yerler ve Çevreler", "Bilim, Teknoloji ve Toplum", "Üretim, Dağıtım ve Tüketim"],
+    "Din Kültürü": ["Din ve Ahlak İlişkisi", "Kur'an'ı Tanıyalım", "Peygamberimizin Hayatı", "Namaz İbadeti"],
+    "İngilizce": ["Life", "Yummy Breakfast", "Games and Hobbies", "At the Fair", "My Friends", "Weather and Emotions", "Public Buildings", "Occupations"]
+  }
+};
+var CUSTOM_TOPIC_VALUE = "__custom__";
+
+function renderTopicOptions(subject){
+  var sel = $("subjTopicSelect");
+  sel.innerHTML = "";
+  var noneOpt = document.createElement("option");
+  noneOpt.value = "";
+  noneOpt.textContent = "Konu seçme (opsiyonel)";
+  sel.appendChild(noneOpt);
+
+  var grade = (currentProfile && currentProfile.grade) || 8;
+  var gradeTopics = CURRICULUM_TOPICS[grade] || CURRICULUM_TOPICS[8];
+  (gradeTopics[subject] || []).forEach(function(topic){
+    var opt = document.createElement("option");
+    opt.value = topic;
+    opt.textContent = topic;
+    sel.appendChild(opt);
+  });
+
+  var customOpt = document.createElement("option");
+  customOpt.value = CUSTOM_TOPIC_VALUE;
+  customOpt.textContent = "✍️ Özel konu yaz...";
+  sel.appendChild(customOpt);
+
+  hide($("subjTopicCustom"));
+  $("subjTopicCustom").value = "";
+}
+
+$("subjTopicSelect").addEventListener("change", function(){
+  if (this.value === CUSTOM_TOPIC_VALUE){
+    show($("subjTopicCustom"));
+    $("subjTopicCustom").focus();
+  } else {
+    hide($("subjTopicCustom"));
+    $("subjTopicCustom").value = "";
+  }
+});
+
+function getSelectedTopic(){
+  if ($("subjTopicSelect").value === CUSTOM_TOPIC_VALUE){
+    return $("subjTopicCustom").value.trim();
+  }
+  return $("subjTopicSelect").value;
+}
+
+/* Süre hızlı seçim butonları */
+document.querySelectorAll(".dur-chip").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var isSame = btn.classList.contains("selected");
+    document.querySelectorAll(".dur-chip").forEach(function(b){ b.classList.remove("selected"); });
+    if (isSame){
+      $("subjMinutes").value = "";
+    } else {
+      btn.classList.add("selected");
+      $("subjMinutes").value = btn.getAttribute("data-min");
+    }
+  });
+});
+$("subjMinutes").addEventListener("input", function(){
+  document.querySelectorAll(".dur-chip").forEach(function(b){
+    b.classList.toggle("selected", b.getAttribute("data-min") === $("subjMinutes").value);
+  });
+});
+
+function pastelizeHex(hex, mix){
+  hex = hex.replace("#", "");
+  var r = parseInt(hex.substr(0,2), 16), g = parseInt(hex.substr(2,2), 16), b = parseInt(hex.substr(4,2), 16);
+  r = Math.round(r + (255 - r) * mix);
+  g = Math.round(g + (255 - g) * mix);
+  b = Math.round(b + (255 - b) * mix);
+  return "rgb(" + r + "," + g + "," + b + ")";
+}
+
+function darkenHex(hex, amount){
+  hex = hex.replace("#", "");
+  var r = parseInt(hex.substr(0,2), 16), g = parseInt(hex.substr(2,2), 16), b = parseInt(hex.substr(4,2), 16);
+  r = Math.round(r * (1 - amount));
+  g = Math.round(g * (1 - amount));
+  b = Math.round(b * (1 - amount));
+  return "rgb(" + r + "," + g + "," + b + ")";
+}
+
+var selectedSubject = SUBJECT_ORDER[0];
+function renderSubjectChips(){
+  var grid = $("subjectChipGrid");
+  grid.innerHTML = "";
+  SUBJECT_ORDER.forEach(function(name){
+    var style = subjStyle(name);
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "subject-chip" + (name === selectedSubject ? " selected" : "");
+    if (name === selectedSubject){
+      chip.style.background = style.color;
+    }
+    chip.innerHTML = '<span class="sc-emoji">' + style.emoji + '</span><span>' + name + '</span>';
+    chip.addEventListener("click", function(){
+      selectedSubject = name;
+      renderSubjectChips();
+      themeEntryCard(name);
+      renderTopicOptions(name);
+    });
+    grid.appendChild(chip);
+  });
+  themeEntryCard(selectedSubject);
+  renderTopicOptions(selectedSubject);
+}
+
+function themeEntryCard(name){
+  // Kart art\u0131k her zaman koyu temal\u0131 (CSS'te #entryCard ile sabitlendi),
+  // bu fonksiyon sadece geriye d\u00f6n\u00fck uyumluluk i\u00e7in bo\u015f b\u0131rak\u0131ld\u0131.
+}
+
+/* ---------------- Toasts ---------------- */
+function showToast(msg, type){
+  var wrap = $("toastWrap");
+  var t = document.createElement("div");
+  t.className = "toast" + (type ? " " + type : "");
+  var icon = type === "ok" ? "✓ " : (type === "err" ? "⚠️ " : "");
+  t.textContent = icon + msg;
+  wrap.appendChild(t);
+  setTimeout(function(){
+    t.style.transition = "opacity .3s"; t.style.opacity = "0";
+    setTimeout(function(){ t.remove(); }, 300);
+  }, 3200);
+}
+
+/* ---------------- Offline detection ---------------- */
+function updateOnlineStatus(){
+  if (navigator.onLine){ hide($("offlineBanner")); }
+  else { show($("offlineBanner")); }
+}
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+
+/* ---------------- Confetti celebration ---------------- */
+function celebrate(){
+  var emojis = ["🎉","⭐","🔥","✨","🏆"];
+  for (var i = 0; i < 14; i++){
+    (function(){
+      var piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.animationDuration = (1.6 + Math.random() * 1.2) + "s";
+      piece.style.fontSize = (14 + Math.random() * 14) + "px";
+      document.body.appendChild(piece);
+      setTimeout(function(){ piece.remove(); }, 3200);
+    })();
+  }
+}
+
+function pad(n){ return n < 10 ? "0"+n : ""+n; }
+function fmtDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function prettyDate(iso){
+  var d = new Date(iso + "T00:00:00");
+  return pad(d.getDate()) + "." + pad(d.getMonth()+1) + " " + DAY_NAMES[d.getDay()];
+}
+function timeOfDayGreeting(){
+  var h = new Date().getHours();
+  if (h < 6) return "İyi geceler";
+  if (h < 11) return "Günaydın";
+  if (h < 18) return "İyi günler";
+  return "İyi akşamlar";
+}
+
+function todayISO(){ return fmtDate(new Date()); }
+function daysAgoISO(n){ var d = new Date(); d.setDate(d.getDate()-n); return fmtDate(d); }
+var WEEK_DAY_LABELS = ["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
+function mondayISO(){
+  var d = new Date();
+  var day = d.getDay(); // 0=Pazar..6=Cumartesi
+  var diffToMonday = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diffToMonday);
+  return fmtDate(d);
+}
+function weekDateISO(offset){
+  var d = new Date(mondayISO() + "T00:00:00");
+  d.setDate(d.getDate() + offset);
+  return fmtDate(d);
+}
+function totalOf(subjects){
+  var t = 0;
+  (subjects || []).forEach(function(e){ t += e.count; });
+  return t;
+}
+function totalMinutesOf(subjects){
+  var t = 0;
+  (subjects || []).forEach(function(e){ t += (e.minutes || 0); });
+  return t;
+}
+function show(el){ el.classList.remove("hidden"); }
+function hide(el){ el.classList.add("hidden"); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------------- Auth UI ---------------- */
+$("toggleModeBtn").addEventListener("click", function(){
+  isRegisterMode = !isRegisterMode;
+  if (isRegisterMode){
+    show($("nameField"));
+    show($("gradeField"));
+    show($("privacyNotice"));
+    $("authSubmit").textContent = "Kayıt Ol";
+    $("toggleModeBtn").textContent = "Zaten hesabınız var mı? Giriş yapın";
+  } else {
+    hide($("nameField"));
+    hide($("gradeField"));
+    hide($("privacyNotice"));
+    $("authSubmit").textContent = "Giriş Yap";
+    $("toggleModeBtn").textContent = "Hesabınız yok mu? Kayıt olun";
+  }
+  $("loginErr").style.display = "none";
+});
+
+$("authSubmit").addEventListener("click", function(){
+  var email = $("authEmail").value.trim();
+  var pass = $("authPass").value;
+  var name = $("regName").value.trim();
+  $("loginErr").style.display = "none";
+  clearFieldErrors();
+
+  if (!email || !pass){
+    if (!email) markFieldError("authEmail");
+    if (!pass) markFieldError("authPass");
+    showLoginError("E-posta ve şifre gerekli.");
+    return;
+  }
+  var submitBtn = $("authSubmit");
+  var originalText = submitBtn.textContent;
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Lütfen bekleyin…";
+
+  function resetBtn(){ submitBtn.disabled = false; submitBtn.textContent = originalText; }
+
+  if (isRegisterMode){
+    if (!name){ markFieldError("regName"); showLoginError("Lütfen öğrencinin adını soyadını yazın."); resetBtn(); return; }
+    if (!$("privacyConsent").checked){ showLoginError("Devam etmek için verilerin kullanımına dair onay kutusunu işaretlemelisin."); resetBtn(); return; }
+    var grade = parseInt($("regGrade").value, 10) || 8;
+    auth.createUserWithEmailAndPassword(email, pass).then(function(cred){
+      return db.collection("users").doc(cred.user.uid).set({
+        name: name,
+        email: email,
+        role: "student",
+        grade: grade,
+        privacyConsentGiven: true,
+        privacyConsentAt: firebase.firestore.FieldValue.serverTimestamp(),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }).catch(function(err){ markFieldError("authEmail"); markFieldError("authPass"); showLoginError(translateAuthErr(err)); resetBtn(); });
+  } else {
+    auth.signInWithEmailAndPassword(email, pass).catch(function(err){
+      markFieldError("authEmail"); markFieldError("authPass");
+      showLoginError(translateAuthErr(err)); resetBtn();
+    });
+  }
+});
+
+function showLoginError(msg){
+  var e = $("loginErr");
+  if (!msg){
+    e.style.display = "none";
+    clearFieldErrors();
+    return;
+  }
+  e.textContent = msg;
+  e.style.display = "block";
+}
+function markFieldError(id){
+  var el = $(id);
+  el.style.borderColor = "var(--danger)";
+  el.style.background = "#FDECEA";
+}
+function clearFieldErrors(){
+  [$("authEmail"), $("authPass"), $("regName")].forEach(function(el){
+    el.style.borderColor = ""; el.style.background = "";
+  });
+}
+function translateAuthErr(err){
+  var c = err.code || "";
+  if (c.indexOf("email-already-in-use") >= 0) return "Bu e-posta zaten kayıtlı. Giriş yapmayı dene.";
+  if (c.indexOf("invalid-email") >= 0) return "Geçersiz e-posta adresi.";
+  if (c.indexOf("weak-password") >= 0) return "Şifre en az 6 karakter olmalı.";
+  if (c.indexOf("user-not-found") >= 0 || c.indexOf("wrong-password") >= 0 || c.indexOf("invalid-credential") >= 0) return "E-posta veya şifre hatalı.";
+  return "Bir hata oluştu: " + (err.message || c);
+}
+
+$("signOutBtn1").addEventListener("click", function(){ auth.signOut(); });
+$("signOutBtn2").addEventListener("click", function(){ auth.signOut(); });
+
+$("forgotPassBtn").addEventListener("click", function(){
+  var email = $("authEmail").value.trim();
+  if (!email){
+    showLoginError("Şifre sıfırlama için önce e-postanı yaz, sonra 'Şifremi unuttum' butonuna bas.");
+    return;
+  }
+  $("forgotPassBtn").disabled = true;
+  auth.sendPasswordResetEmail(email).then(function(){
+    showLoginError("");
+    $("loginErr").style.display = "none";
+    showToast("Şifre sıfırlama bağlantısı " + email + " adresine gönderildi", "ok");
+  }).catch(function(err){
+    showLoginError(translateAuthErr(err));
+  }).finally(function(){
+    $("forgotPassBtn").disabled = false;
+  });
+});
+
+/* ---------------- Auth state / router ---------------- */
+auth.onAuthStateChanged(function(user){
+  hide($("loadingScreen"));
+  if (!user){
+    currentUser = null; currentProfile = null;
+    hide($("studentView")); hide($("teacherView"));
+    hide($("studentTabBar")); hide($("teacherTabBar"));
+    show($("loginView"));
+    return;
+  }
+  currentUser = user;
+  hide($("loginView"));
+
+  if (user.email === TEACHER_EMAIL){
+    show($("teacherView"));
+    show($("teacherTabBar"));
+    $("teacherEmail").textContent = user.email;
+    loadRoster();
+  } else {
+    db.collection("users").doc(user.uid).get().then(function(doc){
+      currentProfile = doc.exists ? doc.data() : { name: user.email };
+      show($("studentView"));
+      show($("studentTabBar"));
+      initStudentView();
+    });
+  }
+});
+
+/* ---------------- Tab bar switching (student & teacher) ---------------- */
+function replayAnimation(el){
+  el.style.animation = "none";
+  void el.offsetWidth; // reflow zorlar, animasyonun yeniden ba\u015flamas\u0131n\u0131 sa\u011flar
+  el.style.animation = "";
+}
+
+function setupTabBar(barId){
+  var bar = document.getElementById(barId);
+  var buttons = bar.querySelectorAll(".tab-bar-btn");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var tab = btn.getAttribute("data-tab");
+      buttons.forEach(function(b){ b.classList.toggle("active", b === btn); });
+      var container = bar.previousElementSibling; // studentView veya teacherView
+      var contents = container.querySelectorAll(".tab-content");
+      contents.forEach(function(c){
+        var isTarget = c.id === "tab-" + tab;
+        c.classList.toggle("hidden", !isTarget);
+        if (isTarget) replayAnimation(c);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+setupTabBar("studentTabBar");
+setupTabBar("teacherTabBar");
+
+/* ---------------- Student view ---------------- */
+function initStudentView(){
+  $("stuNameTop").textContent = currentProfile.name || currentUser.email;
+  $("stuGradeTop").textContent = currentProfile.grade ? ("(" + currentProfile.grade + ". Sınıf)") : "";
+  $("heroGreet").textContent = timeOfDayGreeting() + ", " + (currentProfile.name || "öğrenci") + " 👋";
+  var d = new Date();
+  var months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  $("heroDate").textContent = d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  renderSubjectChips();
+
+  $("editProfileBtn").addEventListener("click", function(){
+    $("editProfName").value = currentProfile.name || "";
+    $("editProfGrade").value = String(currentProfile.grade || 8);
+    $("editProfNote").textContent = "";
+    show($("editProfileModal"));
+  });
+
+  if (!currentProfile.onboarded){
+    show($("welcomeModal"));
+  }
+
+  var dateInput = $("entryDate");
+  dateInput.max = todayISO();
+  dateInput.value = todayISO();
+  dateInput.addEventListener("change", function(){
+    if (!dateInput.value) dateInput.value = todayISO();
+    updateQuickDayButtons();
+    loadEntryForSelectedDate();
+  });
+
+  $("quickToday").addEventListener("click", function(){
+    dateInput.value = todayISO();
+    updateQuickDayButtons();
+    loadEntryForSelectedDate();
+  });
+  $("quickYesterday").addEventListener("click", function(){
+    dateInput.value = daysAgoISO(1);
+    updateQuickDayButtons();
+    loadEntryForSelectedDate();
+  });
+  updateQuickDayButtons();
+
+  todaySubjects = [];
+  renderChips();
+  loadEntryForSelectedDate();
+  loadWeekAndHistory();
+  renderGoal();
+  loadBadges();
+}
+
+function updateQuickDayButtons(){
+  var val = $("entryDate").value;
+  $("quickToday").classList.toggle("active", val === todayISO());
+  $("quickYesterday").classList.toggle("active", val === daysAgoISO(1));
+}
+
+function renderGoal(){
+  var goal = currentProfile.weeklyGoal || 150;
+  $("goalTargetText").textContent = goal;
+  $("goalInput").value = goal;
+}
+
+$("editGoalBtn").addEventListener("click", function(){
+  $("goalEditRow").classList.toggle("hidden");
+});
+
+$("welcomeCloseBtn").addEventListener("click", function(){
+  hide($("welcomeModal"));
+  currentProfile.onboarded = true;
+  db.collection("users").doc(currentUser.uid).update({ onboarded: true }).catch(function(err){ console.error(err); });
+});
+
+$("editProfCancelBtn").addEventListener("click", function(){ hide($("editProfileModal")); });
+
+$("editProfSaveBtn").addEventListener("click", function(){
+  var newName = $("editProfName").value.trim();
+  var newGrade = parseInt($("editProfGrade").value, 10) || 8;
+  if (!newName){ $("editProfNote").textContent = "İsim boş olamaz"; return; }
+  $("editProfSaveBtn").disabled = true;
+  $("editProfNote").textContent = "Kaydediliyor…";
+  db.collection("users").doc(currentUser.uid).update({ name: newName, grade: newGrade }).then(function(){
+    currentProfile.name = newName;
+    currentProfile.grade = newGrade;
+    $("stuNameTop").textContent = newName;
+    $("stuGradeTop").textContent = "(" + newGrade + ". Sınıf)";
+    $("heroGreet").textContent = timeOfDayGreeting() + ", " + newName + " 👋";
+    renderTopicOptions(selectedSubject); // sınıf değiştiyse müfredat listesini tazele
+    hide($("editProfileModal"));
+    showToast("Profil güncellendi", "ok");
+  }).catch(function(err){
+    $("editProfNote").textContent = "Kaydedilemedi: " + friendlyFirestoreError(err);
+  }).finally(function(){
+    $("editProfSaveBtn").disabled = false;
+  });
+});
+
+$("saveGoalBtn").addEventListener("click", function(){
+  var val = parseInt($("goalInput").value, 10);
+  if (!val || val <= 0){ showToast("Geçerli bir hedef gir", "err"); return; }
+  db.collection("users").doc(currentUser.uid).update({ weeklyGoal: val }).then(function(){
+    currentProfile.weeklyGoal = val;
+    $("goalTargetText").textContent = val;
+    $("goalEditRow").classList.add("hidden");
+    showToast("Hedef güncellendi: " + val + " soru", "ok");
+    if (lastByDate) renderStreakAndWeek(lastByDate);
+  }).catch(function(err){
+    showToast("Hedef kaydedilemedi: " + friendlyFirestoreError(err), "err");
+  });
+});
+
+function loadEntryForSelectedDate(){
+  var iso = $("entryDate").value || todayISO();
+  var logId = currentUser.uid + "_" + iso;
+  todaySubjects = [];
+  $("dayNote").value = "";
+  $("saveNote").textContent = "";
+  renderChips();
+  db.collection("logs").doc(logId).get().then(function(doc){
+    if (doc.exists){
+      var data = doc.data();
+      todaySubjects = data.subjects || [];
+      $("dayNote").value = data.note || "";
+      renderChips();
+    }
+  }).catch(function(err){
+    // Bu güne ait hiç kayıt yoksa Firestore kuralı bu tekil okumayı reddeder
+    // (belge yoksa resource null olur) — bu normal bir durumdur, hata gösterme.
+    if (err.code !== "permission-denied"){
+      console.error(err);
+      showToast("Gün verisi yüklenemedi: " + friendlyFirestoreError(err), "err");
+    }
+  });
+}
+
+$("addSubjBtn").addEventListener("click", function(){
+  var subj = selectedSubject;
+  var topic = getSelectedTopic();
+  var correct = parseInt($("subjCorrect").value, 10) || 0;
+  var wrong = parseInt($("subjWrong").value, 10) || 0;
+  var count = correct + wrong;
+  var minutes = parseInt($("subjMinutes").value, 10) || 0;
+  if (count <= 0 && minutes <= 0 && !topic){ showToast("Ders seç ve en az konu, doğru/yanlış sayısı veya süreden birini gir", "err"); return; }
+  if (count > 150){
+    showToast(count + " soru — bu biraz yüksek görünüyor, kontrol eder misin?", "err");
+  }
+  if (minutes > 300){
+    showToast(minutes + " dk — 5 saatten uzun, kontrol eder misin?", "err");
+  }
+  todaySubjects.push({ subject: subj, topic: topic, count: count, correct: correct, wrong: wrong, minutes: minutes });
+  $("subjCorrect").value = "";
+  $("subjWrong").value = "";
+  $("subjMinutes").value = "";
+  document.querySelectorAll(".dur-chip").forEach(function(b){ b.classList.remove("selected"); });
+  renderTopicOptions(subj);
+  renderChips();
+});
+
+function renderChips(){
+  var list = $("chipList");
+  list.innerHTML = "";
+  if (todaySubjects.length === 0){
+    list.innerHTML = '<span class="empty" style="padding:2px 0;">Henüz soru eklenmedi</span>';
+  }
+  todaySubjects.forEach(function(entry, i){
+    var style = subjStyle(entry.subject);
+    var chip = document.createElement("div");
+    chip.className = "chip";
+    chip.style.background = style.color + "1A";
+    chip.style.borderColor = style.color + "55";
+    chip.style.color = style.color;
+    var parts = [];
+    if (entry.count > 0){
+      var breakdown = (entry.correct || entry.wrong) ? (" (" + (entry.correct || 0) + "D/" + (entry.wrong || 0) + "Y)") : "";
+      parts.push(entry.count + " soru" + breakdown);
+    }
+    if (entry.minutes > 0) parts.push(entry.minutes + " dk");
+    chip.innerHTML = '<span>' + style.emoji + ' ' + entry.subject + (entry.topic ? ' · ' + escapeHtml(entry.topic) : '') + '</span><span class="n">' + (parts.join(" · ") || "Çalışıldı") + '</span>';
+    var rm = document.createElement("button");
+    rm.textContent = "✕";
+    rm.style.color = style.color;
+    rm.addEventListener("click", function(){ todaySubjects.splice(i, 1); renderChips(); });
+    chip.appendChild(rm);
+    list.appendChild(chip);
+  });
+  $("formTotal").textContent = todaySubjects.length ? ("Bu gün için toplam: " + totalOf(todaySubjects) + " soru · " + totalMinutesOf(todaySubjects) + " dk") : "";
+}
+
+$("saveDayBtn").addEventListener("click", function(){
+  var iso = $("entryDate").value || todayISO();
+  var total = totalOf(todaySubjects);
+  var totalMin = totalMinutesOf(todaySubjects);
+  var logId = currentUser.uid + "_" + iso;
+  $("saveDayBtn").disabled = true;
+  db.collection("logs").doc(logId).set({
+    uid: currentUser.uid,
+    name: currentProfile.name || currentUser.email,
+    date: iso,
+    subjects: todaySubjects,
+    note: $("dayNote").value.trim(),
+    total: total,
+    totalMinutes: totalMin,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).then(function(){
+    $("saveNote").textContent = "Kaydedildi ✓ (" + prettyDate(iso) + " · " + total + " soru)";
+    showToast("Kaydedildi — " + prettyDate(iso) + " · " + total + " soru", "ok");
+    if (total > 0) celebrate();
+    loadWeekAndHistory();
+    loadBadges();
+  }).catch(function(err){
+    var msg = friendlyFirestoreError(err);
+    $("saveNote").textContent = "Kaydedilemedi: " + msg;
+    showToast("Kaydedilemedi: " + msg, "err");
+  }).finally(function(){
+    $("saveDayBtn").disabled = false;
+  });
+});
+
+function friendlyFirestoreError(err){
+  var c = err.code || "";
+  if (c.indexOf("permission-denied") >= 0) return "Yetki hatası. Firestore kurallarını kontrol et.";
+  if (c.indexOf("unavailable") >= 0 || !navigator.onLine) return "İnternet bağlantısı yok, tekrar dene.";
+  return err.message || "Bilinmeyen hata";
+}
+
+var BADGE_DEFS = [
+  { id: "days-1",    type: "days",      threshold: 1,    emoji: "🎉", name: "İlk Adım",  req: "İlk kayıt" },
+  { id: "total-50",  type: "total",     threshold: 50,   emoji: "🌱", name: "Filiz",     req: "50 soru" },
+  { id: "total-200", type: "total",     threshold: 200,  emoji: "🌿", name: "Gelişen",   req: "200 soru" },
+  { id: "total-500", type: "total",     threshold: 500,  emoji: "🌳", name: "Kararlı",   req: "500 soru" },
+  { id: "total-1000",type: "total",     threshold: 1000, emoji: "🏆", name: "Şampiyon",  req: "1000 soru" },
+  { id: "total-2500",type: "total",     threshold: 2500, emoji: "👑", name: "Efsane",    req: "2500 soru" },
+  { id: "streak-3",  type: "streak",    threshold: 3,    emoji: "🔥", name: "3 Gün",     req: "3 gün seri" },
+  { id: "streak-7",  type: "streak",    threshold: 7,    emoji: "🔥🔥", name: "1 Hafta",  req: "7 gün seri" },
+  { id: "streak-30", type: "streak",    threshold: 30,   emoji: "🔥🔥🔥", name: "1 Ay",   req: "30 gün seri" },
+  { id: "days-10",   type: "days",      threshold: 10,   emoji: "📅", name: "Alışkan",   req: "10 gün kayıt" },
+  { id: "days-30",   type: "days",      threshold: 30,   emoji: "🗓️", name: "Kararlı",   req: "30 gün kayıt" },
+  { id: "topic-5",   type: "topicOnly", threshold: 5,    emoji: "📖", name: "Meraklı",   req: "5 konu çalışması" },
+  { id: "topic-20",  type: "topicOnly", threshold: 20,   emoji: "🧠", name: "Bilgin",    req: "20 konu çalışması" }
+];
+
+function loadBadges(){
+  db.collection("logs").where("uid", "==", currentUser.uid).get().then(function(snap){
+    var totalSolved = 0;
+    var topicOnlyCount = 0;
+    var dates = [];
+    snap.forEach(function(doc){
+      var d = doc.data();
+      totalSolved += (d.total || 0);
+      dates.push(d.date);
+      (d.subjects || []).forEach(function(e){
+        if ((e.count || 0) <= 0 && (e.minutes || 0) <= 0 && e.topic) topicOnlyCount++;
+      });
+    });
+    dates.sort();
+
+    var bestStreak = 0, current = 0, prevDate = null;
+    dates.forEach(function(iso){
+      if (prevDate){
+        var prev = new Date(prevDate + "T00:00:00");
+        var cur = new Date(iso + "T00:00:00");
+        var diffDays = Math.round((cur - prev) / 86400000);
+        current = diffDays === 1 ? current + 1 : (diffDays === 0 ? current : 1);
+      } else {
+        current = 1;
+      }
+      bestStreak = Math.max(bestStreak, current);
+      prevDate = iso;
+    });
+
+    renderBadges(totalSolved, bestStreak, dates.length, topicOnlyCount);
+  }).catch(function(err){
+    console.error(err);
+    $("badgesSubtitle").textContent = "Yüklenemedi";
+  });
+}
+
+function badgeValue(b, stats){
+  if (b.type === "total") return stats.totalSolved;
+  if (b.type === "streak") return stats.bestStreak;
+  if (b.type === "days") return stats.daysLogged;
+  if (b.type === "topicOnly") return stats.topicOnlyCount;
+  return 0;
+}
+
+function renderBadges(totalSolved, bestStreak, daysLogged, topicOnlyCount){
+  var stats = { totalSolved: totalSolved, bestStreak: bestStreak, daysLogged: daysLogged, topicOnlyCount: topicOnlyCount };
+  $("badgesSubtitle").textContent = totalSolved + " soru çözüldü · en uzun seri " + bestStreak + " gün";
+
+  var earnedIds = [];
+  var grid = $("badgesGrid");
+  grid.innerHTML = "";
+  BADGE_DEFS.forEach(function(b){
+    var value = badgeValue(b, stats);
+    var earned = value >= b.threshold;
+    if (earned) earnedIds.push(b.id);
+    var tile = document.createElement("div");
+    tile.className = "badge-tile " + (earned ? "earned" : "locked");
+    tile.innerHTML =
+      '<div class="b-icon">' + (earned ? b.emoji : "🔒") + '</div>' +
+      '<div class="b-name">' + b.name + '</div>' +
+      '<div class="b-req">' + b.req + '</div>';
+    grid.appendChild(tile);
+  });
+
+  checkNewlyEarnedBadges(earnedIds);
+}
+
+function checkNewlyEarnedBadges(earnedIds){
+  var previouslyKnown = currentProfile.earnedBadges || [];
+  var newlyEarned = earnedIds.filter(function(id){ return previouslyKnown.indexOf(id) === -1; });
+
+  if (newlyEarned.length > 0 && previouslyKnown.length > 0){
+    // sadece daha önce en az bir kez rozet listesi kaydedilmişse kutla —
+    // ilk yüklemede (henüz hiç kaydedilmemişken) tüm rozetleri "yeni" sayıp
+    // yanlışlıkla kutlama yapmayı önler
+    newlyEarned.forEach(function(id){
+      var def = BADGE_DEFS.filter(function(b){ return b.id === id; })[0];
+      if (def) showToast("Yeni rozet: " + def.emoji + " " + def.name + "!", "ok");
+    });
+    celebrate();
+  }
+
+  if (earnedIds.length !== previouslyKnown.length || newlyEarned.length > 0){
+    currentProfile.earnedBadges = earnedIds;
+    db.collection("users").doc(currentUser.uid).update({ earnedBadges: earnedIds }).catch(function(err){
+      console.error("Rozet listesi kaydedilemedi:", err);
+    });
+  }
+}
+
+var historySubjectFilter = null; // null = tümü
+
+function dayFilteredTotal(d){
+  if (!d) return 0;
+  if (!historySubjectFilter) return d.total || 0;
+  var sum = 0;
+  (d.subjects || []).forEach(function(e){ if (e.subject === historySubjectFilter) sum += (e.count || 0); });
+  return sum;
+}
+
+var overviewRange = "week";
+var RANGE_LABELS = { today: "Bugün", week: "Bu hafta", month: "Bu ay" };
+
+var WEAK_TOPIC_THRESHOLD = 80; // % başarı eşiği
+var WEAK_TOPIC_MIN_ANSWERED = 3; // en az bu kadar soru cevaplanmışsa değerlendirmeye alınır
+
+function renderTeacherComments(byDate){
+  var card = $("teacherCommentsCard");
+  var list = $("teacherCommentsList");
+
+  var entries = Object.keys(byDate)
+    .filter(function(iso){ return byDate[iso].teacherNote && byDate[iso].teacherNote.trim(); })
+    .sort()
+    .reverse();
+
+  if (entries.length === 0){
+    hide(card);
+    return;
+  }
+
+  show(card);
+  list.innerHTML = "";
+  entries.slice(0, 10).forEach(function(iso){
+    var note = byDate[iso].teacherNote;
+    var item = document.createElement("div");
+    item.style.cssText = "background:#fff; border-radius:12px; padding:12px 14px; margin-bottom:8px; border-left:4px solid var(--amber);";
+    item.innerHTML =
+      '<div style="font-size:11px; font-weight:700; color:#8A5A00; margin-bottom:4px;">' + prettyDate(iso) + '</div>' +
+      '<div style="font-size:13.5px; color:var(--ink); line-height:1.5;">' + escapeHtml(note) + '</div>';
+    list.appendChild(item);
+  });
+}
+
+function renderWeakTopics(byDate){
+  var weekDates = [];
+  for (var i = 0; i <= 6; i++){ weekDates.push(weekDateISO(i)); }
+
+  var byTopic = {}; // "Ders|Konu" -> { subject, topic, correct, wrong }
+  weekDates.forEach(function(iso){
+    var d = byDate[iso];
+    if (!d) return;
+    (d.subjects || []).forEach(function(e){
+      if (!e.topic) return;
+      var ans = (e.correct || 0) + (e.wrong || 0);
+      if (ans <= 0) return;
+      var key = e.subject + "|" + e.topic;
+      if (!byTopic[key]) byTopic[key] = { subject: e.subject, topic: e.topic, correct: 0, wrong: 0 };
+      byTopic[key].correct += (e.correct || 0);
+      byTopic[key].wrong += (e.wrong || 0);
+    });
+  });
+
+  var weakOnes = Object.keys(byTopic).map(function(k){ return byTopic[k]; }).filter(function(t){
+    var ans = t.correct + t.wrong;
+    return ans >= WEAK_TOPIC_MIN_ANSWERED && Math.round((t.correct / ans) * 100) < WEAK_TOPIC_THRESHOLD;
+  }).sort(function(a,b){
+    var rateA = a.correct / (a.correct + a.wrong);
+    var rateB = b.correct / (b.correct + b.wrong);
+    return rateA - rateB; // en düşük başarı en üstte
+  });
+
+  var card = $("weakTopicsCard");
+  var list = $("weakTopicsList");
+
+  if (weakOnes.length === 0){
+    hide(card);
+    return;
+  }
+
+  show(card);
+  list.innerHTML = "";
+  weakOnes.forEach(function(t){
+    var ans = t.correct + t.wrong;
+    var rate = Math.round((t.correct / ans) * 100);
+    var style = subjStyle(t.subject);
+    var item = document.createElement("div");
+    item.style.cssText = "background:#fff; border-radius:12px; padding:12px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px;";
+    item.innerHTML =
+      '<div>' +
+        '<div style="font-size:13px; font-weight:700;">' + style.emoji + ' ' + escapeHtml(t.subject) + ' · ' + escapeHtml(t.topic) + '</div>' +
+        '<div style="font-size:11.5px; color:var(--ink-soft); margin-top:2px;">' + t.correct + ' doğru / ' + t.wrong + ' yanlış — tekrar yapmalısın</div>' +
+      '</div>' +
+      '<div class="stat-pill c-coral">%' + rate + '</div>';
+    list.appendChild(item);
+  });
+}
+
+function getRangeDates(range){
+  var today = todayISO();
+  if (range === "today") return [today];
+  if (range === "week"){
+    var dates = [];
+    for (var i = 0; i <= 6; i++){
+      var iso = weekDateISO(i);
+      if (iso <= today) dates.push(iso);
+    }
+    return dates;
+  }
+  // month: son 30 gün
+  var monthDates = [];
+  for (var d = 29; d >= 0; d--){ monthDates.push(daysAgoISO(d)); }
+  return monthDates;
+}
+
+function setupRangeFilter(){
+  var buttons = document.querySelectorAll("#rangeFilterRow .range-box");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      overviewRange = btn.getAttribute("data-range");
+      buttons.forEach(function(b){ b.classList.toggle("selected", b === btn); });
+      renderOverviewAndSubjectPerf(lastByDate);
+    });
+  });
+}
+setupRangeFilter();
+
+function renderOverviewAndSubjectPerf(byDate){
+  var rangeDates = getRangeDates(overviewRange);
+  var totalSolved = 0, totalCorrect = 0, totalWrong = 0, totalMinutes = 0;
+  var bySubject = {}; // { subjectName: { count, correct, wrong, minutes } }
+  var byTopic = {}; // { "Ders|Konu": { subject, topic, count, correct, wrong, minutes } }
+
+  rangeDates.forEach(function(iso){
+    var d = byDate[iso];
+    if (!d) return;
+    totalMinutes += (d.totalMinutes || 0);
+    (d.subjects || []).forEach(function(e){
+      totalSolved += (e.count || 0);
+      totalCorrect += (e.correct || 0);
+      totalWrong += (e.wrong || 0);
+      if (!bySubject[e.subject]) bySubject[e.subject] = { count: 0, correct: 0, wrong: 0, minutes: 0 };
+      bySubject[e.subject].count += (e.count || 0);
+      bySubject[e.subject].correct += (e.correct || 0);
+      bySubject[e.subject].wrong += (e.wrong || 0);
+      bySubject[e.subject].minutes += (e.minutes || 0);
+
+      if (e.topic){
+        var key = e.subject + "|" + e.topic;
+        if (!byTopic[key]) byTopic[key] = { subject: e.subject, topic: e.topic, count: 0, correct: 0, wrong: 0, minutes: 0 };
+        byTopic[key].count += (e.count || 0);
+        byTopic[key].correct += (e.correct || 0);
+        byTopic[key].wrong += (e.wrong || 0);
+        byTopic[key].minutes += (e.minutes || 0);
+      }
+    });
+  });
+
+  $("ovTotalSolved").textContent = totalSolved;
+  var answered = totalCorrect + totalWrong;
+  $("ovAnswerBreakdown").textContent = answered > 0 ? ("✅ " + totalCorrect + " Doğru  ❌ " + totalWrong + " Yanlış") : "Henüz doğru/yanlış girilmedi";
+
+  var hours = Math.floor(totalMinutes / 60), mins = totalMinutes % 60;
+  $("ovTotalTime").textContent = hours > 0 ? (hours + "s " + mins + "dk") : (mins + "dk");
+
+  var rate = answered > 0 ? Math.round((totalCorrect / answered) * 100) : null;
+  $("ovSuccessRate").textContent = rate !== null ? ("%" + rate) : "—";
+  $("ovSuccessNote").textContent = rate === null ? "Henüz veri yok" : (rate >= 80 ? "🔥 Yüksek performans" : (rate >= 60 ? "İyi gidiyor" : "Gelişim alanı var"));
+
+  // Haftalık hedef her zaman gerçek "bu hafta" verisine göre hesaplanır (aralık filtresinden bağımsız)
+  var weekTotal = 0;
+  getRangeDates("week").forEach(function(iso){ if (byDate[iso]) weekTotal += (byDate[iso].total || 0); });
+  var goal = (currentProfile && currentProfile.weeklyGoal) || 150;
+  var goalPct = Math.min(100, Math.round((weekTotal / goal) * 100));
+  $("ovGoalPct").textContent = "%" + goalPct;
+  $("ovGoalSub").textContent = weekTotal + " / " + goal;
+  $("ovGoalBar").style.width = goalPct + "%";
+
+  $("subjPerfEyebrow").textContent = RANGE_LABELS[overviewRange];
+
+  var list = $("subjectPerfList");
+  var subjectNames = Object.keys(bySubject).sort(function(a,b){ return bySubject[b].count - bySubject[a].count; });
+
+  if (subjectNames.length === 0){
+    list.innerHTML = '<div class="empty-rich"><div class="icon">📚</div><div class="title">Bu aralıkta veri yok</div><div class="sub">Farklı bir zaman aralığı seçmeyi deneyebilirsin</div></div>';
+    return;
+  }
+
+  var maxCount = Math.max.apply(null, subjectNames.map(function(n){ return bySubject[n].count; }).concat([1]));
+  list.innerHTML = "";
+  subjectNames.forEach(function(name){
+    var s = bySubject[name];
+    var style = subjStyle(name);
+    var ans = s.correct + s.wrong;
+    var subjRate = ans > 0 ? Math.round((s.correct / ans) * 100) : null;
+    var barPct = Math.max(4, Math.round((s.count / maxCount) * 100));
+
+    var item = document.createElement("div");
+    item.className = "subj-perf-item";
+    item.innerHTML =
+      '<div class="subj-perf-head">' +
+        '<span class="subj-perf-name">' + style.emoji + ' ' + escapeHtml(name) + '</span>' +
+        (subjRate !== null ? '<span class="subj-perf-rate" style="background:' + style.color + ';">%' + subjRate + ' Başarı</span>' : '') +
+      '</div>' +
+      '<div class="subj-perf-sub">Soru: ' + s.count + (ans > 0 ? ' (' + s.correct + ' D / ' + s.wrong + ' Y)' : '') + (s.minutes > 0 ? ' · ' + s.minutes + ' dk' : '') + '</div>' +
+      '<div class="subj-perf-bar-bg"><div class="subj-perf-bar-fill" style="width:' + barPct + '%; background:' + style.color + ';"></div></div>';
+    list.appendChild(item);
+  });
+
+  renderTopicPerf(byTopic);
+}
+
+function renderTopicPerf(byTopic){
+  var el = $("topicPerfList");
+  var keys = Object.keys(byTopic).sort(function(a,b){ return byTopic[b].count - byTopic[a].count; });
+
+  if (keys.length === 0){
+    el.innerHTML = '<div class="empty-rich"><div class="icon">🔎</div><div class="title">Bu aralıkta konu girilmemiş</div><div class="sub">Giriş yaparken "Konu" alanını doldurunca burada listelenir</div></div>';
+    return;
+  }
+
+  el.innerHTML = "";
+  keys.slice(0, 12).forEach(function(key){
+    var t = byTopic[key];
+    var style = subjStyle(t.subject);
+    var ans = t.correct + t.wrong;
+    var rate = ans > 0 ? Math.round((t.correct / ans) * 100) : null;
+
+    var item = document.createElement("div");
+    item.className = "topic-perf-item";
+    item.style.borderLeftColor = style.color;
+    item.innerHTML =
+      '<div class="topic-perf-name"><span class="tp-subject">' + style.emoji + ' ' + escapeHtml(t.subject) + '</span>' + escapeHtml(t.topic) + '</div>' +
+      '<div class="topic-perf-stats">' +
+        '<div class="tp-count">' + t.count + ' soru</div>' +
+        '<div class="tp-rate">' + (rate !== null ? '%' + rate + ' başarı' : (t.minutes > 0 ? t.minutes + ' dk' : 'Çalışıldı')) + '</div>' +
+      '</div>';
+    el.appendChild(item);
+  });
+}
+
+function renderHistoryFilterChips(){
+  var grid = $("historyFilterChips");
+  grid.innerHTML = "";
+
+  var allChip = document.createElement("button");
+  allChip.type = "button";
+  allChip.className = "subject-chip" + (!historySubjectFilter ? " selected" : "");
+  if (!historySubjectFilter) allChip.style.background = "var(--ink)";
+  allChip.innerHTML = '<span class="sc-emoji">📚</span><span>Tümü</span>';
+  allChip.addEventListener("click", function(){
+    historySubjectFilter = null;
+    renderHistoryFilterChips();
+    renderMosaic(lastByDate);
+    renderHistory(lastByDate);
+    renderTrendChart(lastByDate);
+  });
+  grid.appendChild(allChip);
+
+  SUBJECT_ORDER.forEach(function(name){
+    var style = subjStyle(name);
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "subject-chip" + (historySubjectFilter === name ? " selected" : "");
+    if (historySubjectFilter === name) chip.style.background = style.color;
+    chip.innerHTML = '<span class="sc-emoji">' + style.emoji + '</span><span>' + name + '</span>';
+    chip.addEventListener("click", function(){
+      historySubjectFilter = name;
+      renderHistoryFilterChips();
+      renderMosaic(lastByDate);
+      renderHistory(lastByDate);
+      renderTrendChart(lastByDate);
+    });
+    grid.appendChild(chip);
+  });
+}
+
+function loadWeekAndHistory(){
+  var since = daysAgoISO(29);
+  db.collection("logs")
+    .where("uid", "==", currentUser.uid)
+    .where("date", ">=", since)
+    .get()
+    .then(function(snap){
+      var byDate = {};
+      snap.forEach(function(doc){ byDate[doc.data().date] = doc.data(); });
+      lastByDate = byDate;
+      renderHistoryFilterChips();
+      renderMosaic(byDate);
+      renderHistory(byDate);
+      renderStreakAndWeek(byDate);
+      renderTrendChart(byDate);
+      renderOverviewAndSubjectPerf(byDate);
+      renderWeakTopics(byDate);
+      renderTeacherComments(byDate);
+    })
+    .catch(function(err){
+      console.error(err);
+      showToast("Geçmiş yüklenemedi: " + friendlyFirestoreError(err), "err");
+    });
+}
+
+function renderMosaic(byDate){
+  var el = $("mosaic");
+  el.innerHTML = "";
+
+  var today = todayISO();
+  var totals = [];
+  for (var offset = 0; offset <= 6; offset++){
+    var iso = weekDateISO(offset);
+    totals.push(iso <= today ? dayFilteredTotal(byDate[iso]) : null);
+  }
+  var pastTotals = totals.filter(function(t){ return t !== null; });
+  var max = Math.max.apply(null, pastTotals.concat([1]));
+
+  for (var idx = 0; idx < 7; idx++){
+    var iso2 = weekDateISO(idx);
+    var isFuture = totals[idx] === null;
+    var isToday = iso2 === today;
+    var total = totals[idx] || 0;
+    var ratio = total / max;
+
+    var col = document.createElement("div");
+    col.className = "mosaic-day" + (isToday ? " today" : "");
+
+    var label = document.createElement("div");
+    label.className = "dlabel";
+    label.textContent = isToday ? "Bugün" : WEEK_DAY_LABELS[idx];
+
+    var box = document.createElement("div");
+    box.className = "mosaic-box";
+    if (isFuture){
+      box.style.background = "transparent";
+      box.style.color = "var(--line)";
+      box.style.border = "1.5px dashed var(--line)";
+      box.textContent = "·";
+    } else if (total === 0){
+      box.style.background = "var(--paper)";
+      box.style.color = "var(--ink-soft)";
+      box.style.border = "1.5px dashed var(--line)";
+      box.textContent = total;
+    } else {
+      var intensity = 0.25 + ratio * 0.65;
+      box.style.background = "rgba(31,138,117," + intensity.toFixed(2) + ")";
+      box.style.color = intensity > 0.55 ? "#fff" : "var(--accent-deep)";
+      box.textContent = total;
+    }
+
+    col.appendChild(label);
+    col.appendChild(box);
+    el.appendChild(col);
+  }
+}
+
+function renderHistory(byDate){
+  var dates = Object.keys(byDate).sort().reverse();
+  if (historySubjectFilter){
+    dates = dates.filter(function(iso){
+      return (byDate[iso].subjects || []).some(function(e){ return e.subject === historySubjectFilter; });
+    });
+  }
+  dates = dates.slice(0, 14);
+  var el = $("historyList");
+  if (dates.length === 0){
+    el.innerHTML = historySubjectFilter
+      ? '<div class="empty-rich"><div class="icon">🔍</div><div class="title">Bu derste kayıt yok</div><div class="sub">Filtreyi "Tümü" yaparak diğer kayıtları görebilirsin</div></div>'
+      : '<div class="empty-rich"><div class="icon">📝</div><div class="title">Henüz kayıt yok</div><div class="sub">İlk günü yukarıdan ekleyince burada listelenecek</div></div>';
+    return;
+  }
+  el.innerHTML = "";
+  dates.forEach(function(iso){
+    var d = byDate[iso];
+    var subjectsToShow = historySubjectFilter
+      ? (d.subjects || []).filter(function(e){ return e.subject === historySubjectFilter; })
+      : (d.subjects || []);
+    var subjSummary = subjectsToShow.map(function(e){
+      var parts = [];
+      if (e.count > 0) parts.push(e.count + " soru" + ((e.correct || e.wrong) ? (" (" + (e.correct||0) + "D/" + (e.wrong||0) + "Y)") : ""));
+      if (e.minutes > 0) parts.push(e.minutes + " dk");
+      return e.subject + (e.topic ? " (" + e.topic + ")" : "") + " " + (parts.join(", ") || "Çalışıldı");
+    }).join(" · ");
+    var displayTotal = dayFilteredTotal(d);
+    var item = document.createElement("div");
+    item.className = "hist-item";
+    item.style.cursor = "pointer";
+    item.title = "Bu günü düzenlemek için tıkla";
+    item.innerHTML =
+      '<div class="hist-date">' + prettyDate(iso) + '</div>' +
+      '<div class="hist-mid">' + (subjSummary || "—") + (d.note ? "<br><i>" + escapeHtml(d.note) + "</i>" : "") + (d.teacherNote ? '<br><span style="background:#FFF4E5; color:#8A5A00; border-radius:6px; padding:2px 6px; display:inline-block; margin-top:3px; font-size:11px;">👨‍🏫 ' + escapeHtml(d.teacherNote) + '</span>' : "") + '</div>' +
+      '<div class="hist-total mono">' + displayTotal + '</div>';
+    item.addEventListener("click", function(){
+      $("entryDate").value = iso;
+      updateQuickDayButtons();
+      loadEntryForSelectedDate();
+      switchToTab("bugun");
+    });
+    el.appendChild(item);
+  });
+}
+
+function switchToTab(tab){
+  var bar = $("studentTabBar");
+  var buttons = bar.querySelectorAll(".tab-bar-btn");
+  buttons.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === tab); });
+  var contents = $("studentView").querySelectorAll(".tab-content");
+  contents.forEach(function(c){
+    var isTarget = c.id === "tab-" + tab;
+    c.classList.toggle("hidden", !isTarget);
+    if (isTarget) replayAnimation(c);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderStreakAndWeek(byDate){
+  var todayData = byDate[todayISO()];
+  $("heroToday").textContent = todayData ? (todayData.total || 0) : 0;
+
+  var weekTotal = 0;
+  var weekMinutes = 0;
+  for (var offset = 0; offset <= 6; offset++){
+    var iso = weekDateISO(offset);
+    if (byDate[iso]){ weekTotal += (byDate[iso].total || 0); weekMinutes += (byDate[iso].totalMinutes || 0); }
+  }
+  $("heroWeek").textContent = weekTotal;
+  $("heroMinutes").textContent = weekMinutes;
+
+  var goal = currentProfile.weeklyGoal || 150;
+  var pct = Math.min(100, Math.round((weekTotal / goal) * 100));
+  $("goalCurrentText").textContent = weekTotal;
+  $("goalTargetText").textContent = goal;
+  $("goalBar").style.width = pct + "%";
+  $("goalBar").style.background = pct >= 100 ? "var(--amber)" : "var(--accent)";
+
+  var streak = 0;
+  for (var d = 0; d < 60; d++){
+    var iso2 = daysAgoISO(d);
+    if (byDate[iso2] && byDate[iso2].total > 0){ streak++; }
+    else if (d === 0){ continue; } // today may not be filled yet, don't break streak on day 0
+    else { break; }
+  }
+  $("heroStreak").textContent = streak;
+  $("heroStreakIcon").classList.toggle("active", streak > 0);
+
+  renderCatchupBanner(byDate);
+}
+
+function renderCatchupBanner(byDate){
+  var yestIso = daysAgoISO(1);
+  var yestData = byDate[yestIso];
+  var yestMissing = !yestData || yestData.total === 0;
+  if (yestMissing){
+    $("catchupText").textContent = "Dün (" + prettyDate(yestIso) + ") için giriş yapılmamış görünüyor.";
+    show($("catchupBanner"));
+    $("catchupBtn").onclick = function(){
+      $("entryDate").value = yestIso;
+      updateQuickDayButtons();
+      loadEntryForSelectedDate();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  } else {
+    hide($("catchupBanner"));
+  }
+}
+
+function escapeHtml(s){
+  var d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function renderTrendChart(byDate){
+  var days = [];
+  for (var i = 29; i >= 0; i--){ days.push(daysAgoISO(i)); }
+  var totals = days.map(function(iso){ return dayFilteredTotal(byDate[iso]); });
+  var max = Math.max.apply(null, totals.concat([1]));
+  var sum = totals.reduce(function(a,b){ return a+b; }, 0);
+  var activeCount = totals.filter(function(t){ return t > 0; }).length;
+  var avg = activeCount > 0 ? sum / activeCount : 0;
+
+  var w = 700, h = 140, padBottom = 18, barGap = 2;
+  var barW = (w / days.length) - barGap;
+  var svg = '<svg viewBox="0 0 ' + w + ' ' + (h + padBottom) + '" style="width:100%; height:auto;" preserveAspectRatio="none">';
+
+  if (avg > 0){
+    var avgY = h - (avg / max) * h;
+    svg += '<line x1="0" y1="' + avgY.toFixed(1) + '" x2="' + w + '" y2="' + avgY.toFixed(1) + '" stroke="#E8A100" stroke-width="1.5" stroke-dasharray="4,4" />';
+  }
+
+  totals.forEach(function(t, idx){
+    var barH = max > 0 ? (t / max) * h : 0;
+    var x = idx * (barW + barGap);
+    var y = h - barH;
+    var isToday = idx === days.length - 1;
+    var color = t === 0 ? "#DCE2E2" : (isToday ? "#146354" : "#1F8A75");
+    svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(barW,1).toFixed(1) + '" height="' + Math.max(barH,1).toFixed(1) + '" rx="1.5" fill="' + color + '"><title>' + prettyDate(days[idx]) + ': ' + t + ' soru</title></rect>';
+  });
+
+  svg += '</svg>';
+
+  var legend = '<div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-top:6px;">' +
+    '<span>' + prettyDate(days[0]) + '</span>' +
+    (avg > 0 ? '<span style="color:#E8A100; font-weight:700;">Ortalama: ' + avg.toFixed(1) + ' soru/gün</span>' : '<span>Henüz veri yok</span>') +
+    '<span>Bugün</span>' +
+  '</div>';
+
+  $("trendChart").innerHTML = svg + legend;
+}
+
+/* ---------------- Teacher view ---------------- */
+/* ---------------- Teacher: manually add a student ---------------- */
+$("addStudentBtn").addEventListener("click", function(){
+  var name = $("newStuName").value.trim();
+  var grade = parseInt($("newStuGrade").value, 10) || 8;
+  var email = $("newStuEmail").value.trim();
+  var pass = $("newStuPass").value;
+  if (!name || !email || !pass){
+    showToast("Ad, e-posta ve geçici şifre gerekli", "err");
+    return;
+  }
+  if (pass.length < 6){
+    showToast("Şifre en az 6 karakter olmalı", "err");
+    return;
+  }
+  $("addStudentBtn").disabled = true;
+  $("addStudentNote").textContent = "Ekleniyor…";
+
+  // Use a secondary Firebase app instance so creating this account doesn't
+  // sign the teacher out of their own session.
+  var secondaryApp = firebase.apps.filter(function(a){ return a.name === "Secondary"; })[0]
+    || firebase.initializeApp(firebaseConfig, "Secondary");
+  var secondaryAuth = secondaryApp.auth();
+
+  secondaryAuth.createUserWithEmailAndPassword(email, pass).then(function(cred){
+    return db.collection("users").doc(cred.user.uid).set({
+      name: name,
+      email: email,
+      role: "student",
+      grade: grade,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      addedByTeacher: true
+    });
+  }).then(function(){
+    return secondaryAuth.signOut();
+  }).then(function(){
+    $("addStudentNote").textContent = "Eklendi ✓ — giriş bilgilerini veliye ilet: " + email + " / " + pass;
+    showToast(name + " eklendi", "ok");
+    $("newStuName").value = ""; $("newStuEmail").value = ""; $("newStuPass").value = "";
+    loadRoster();
+  }).catch(function(err){
+    $("addStudentNote").textContent = "Eklenemedi: " + translateAuthErr(err);
+    showToast("Eklenemedi: " + translateAuthErr(err), "err");
+  }).finally(function(){
+    $("addStudentBtn").disabled = false;
+  });
+});
+
+function loadRoster(){
+  $("rosterBody").innerHTML = '<div class="loading"><div class="spinner"></div>Öğrenciler yükleniyor…</div>';
+  db.collection("users").where("role", "==", "student").get().then(function(usersSnap){
+    var students = [];
+    usersSnap.forEach(function(doc){ students.push({ uid: doc.id, name: doc.data().name || doc.data().email, grade: doc.data().grade }); });
+    $("rosterCount").textContent = "Genel bakış";
+
+    if (students.length === 0){
+      $("rosterBody").innerHTML = '<div class="empty-rich"><div class="icon">👥</div><div class="title">Henüz kayıtlı öğrenci yok</div><div class="sub">Yukarıdan manuel ekleyebilir ya da veli kaydını bekleyebilirsin</div></div>';
+      return;
+    }
+
+    var since = daysAgoISO(29);
+    db.collection("logs").where("date", ">=", since).get().then(function(logsSnap){
+      var byUid = {};
+      logsSnap.forEach(function(doc){
+        var d = doc.data();
+        if (!byUid[d.uid]) byUid[d.uid] = {};
+        byUid[d.uid][d.date] = d;
+      });
+      lastRosterByUid = byUid;
+      renderRoster(students, byUid);
+      renderClassTrendAndSubjects(byUid);
+    }).catch(function(err){
+      renderRosterError(err);
+    });
+  }).catch(function(err){
+    renderRosterError(err);
+  });
+}
+
+function renderRosterError(err){
+  console.error(err);
+  var msg = friendlyFirestoreError(err);
+  $("rosterBody").innerHTML =
+    '<div class="empty"><span style="color:var(--danger);">Yüklenemedi: ' + escapeHtml(msg) + '</span><br>' +
+    '<button class="retry-btn" id="rosterRetryBtn">Tekrar dene</button></div>';
+  document.getElementById("rosterRetryBtn").addEventListener("click", loadRoster);
+}
+
+var lastRosterRows = [];
+var lastRosterByUid = {};
+var currentRosterFilter = "all";
+var AVATAR_COLORS = [
+  "linear-gradient(150deg, #24A186, var(--accent-deep))",
+  "linear-gradient(150deg, #8577DB, var(--violet))",
+  "linear-gradient(150deg, #F17A50, var(--coral))",
+  "linear-gradient(150deg, #FFC233, var(--amber))"
+];
+
+function renderRoster(students, byUid){
+  var todayIso = todayISO();
+  var rows = students.map(function(s){
+    var logs = byUid[s.uid] || {};
+    var todayTotal = logs[todayIso] ? (logs[todayIso].total || 0) : 0;
+    var weekTotal = 0;
+    var weekMinutes = 0;
+    for (var i = 0; i <= 6; i++){
+      var iso = weekDateISO(i);
+      if (logs[iso]){ weekTotal += (logs[iso].total || 0); weekMinutes += (logs[iso].totalMinutes || 0); }
+    }
+    var streak = 0;
+    for (var d = 0; d < 60; d++){
+      var iso2 = daysAgoISO(d);
+      if (logs[iso2] && logs[iso2].total > 0){ streak++; }
+      else if (d === 0){ continue; }
+      else { break; }
+    }
+    var lastDates = Object.keys(logs).sort().reverse();
+    var lastDate = lastDates.length ? lastDates[0] : null;
+    var isStale = !lastDate || lastDate < daysAgoISO(2);
+
+    // Son 30 gün toplamları (sınıf geneli panosu için)
+    var monthTotal = 0, monthCorrect = 0, monthWrong = 0;
+    Object.keys(logs).forEach(function(iso3){
+      (logs[iso3].subjects || []).forEach(function(e){
+        monthTotal += (e.count || 0);
+        monthCorrect += (e.correct || 0);
+        monthWrong += (e.wrong || 0);
+      });
+    });
+
+    return { s: s, logs: logs, todayTotal: todayTotal, weekTotal: weekTotal, weekMinutes: weekMinutes, streak: streak, lastDate: lastDate, isStale: isStale, monthTotal: monthTotal, monthCorrect: monthCorrect, monthWrong: monthWrong };
+  });
+
+  rows.sort(function(a,b){ return b.weekTotal - a.weekTotal; });
+  lastRosterRows = rows;
+
+  $("thStuCount").textContent = rows.length;
+  $("thActiveToday").textContent = rows.filter(function(r){ return r.todayTotal > 0; }).length;
+  $("thWeekTotal").textContent = rows.reduce(function(sum, r){ return sum + r.weekTotal; }, 0);
+  $("thStaleCount").textContent = rows.filter(function(r){ return r.isStale; }).length;
+
+  renderClassDashboard(rows);
+  applyRosterFilter();
+}
+
+function renderClassTrendAndSubjects(byUid){
+  // 30 günlük sınıf geneli soru trendi (öğrenci trend grafiğiyle aynı görsel dil)
+  var days = [];
+  for (var i = 29; i >= 0; i--){ days.push(daysAgoISO(i)); }
+
+  var dailyTotals = days.map(function(iso){
+    var sum = 0;
+    Object.keys(byUid).forEach(function(uid){
+      if (byUid[uid][iso]) sum += (byUid[uid][iso].total || 0);
+    });
+    return sum;
+  });
+
+  var max = Math.max.apply(null, dailyTotals.concat([1]));
+  var sum = dailyTotals.reduce(function(a,b){ return a+b; }, 0);
+  var activeCount = dailyTotals.filter(function(t){ return t > 0; }).length;
+  var avg = activeCount > 0 ? sum / activeCount : 0;
+
+  var w = 700, h = 130, barGap = 2;
+  var barW = (w / days.length) - barGap;
+  var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto;" preserveAspectRatio="none">';
+  if (avg > 0){
+    var avgY = h - (avg / max) * h;
+    svg += '<line x1="0" y1="' + avgY.toFixed(1) + '" x2="' + w + '" y2="' + avgY.toFixed(1) + '" stroke="#E8A100" stroke-width="1.5" stroke-dasharray="4,4" />';
+  }
+  dailyTotals.forEach(function(t, idx){
+    var barH = max > 0 ? (t / max) * h : 0;
+    var x = idx * (barW + barGap);
+    var y = h - barH;
+    var isToday = idx === days.length - 1;
+    var color = t === 0 ? "#DCE2E2" : (isToday ? "#4A2E6B" : "#8577DB");
+    svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(barW,1).toFixed(1) + '" height="' + Math.max(barH,1).toFixed(1) + '" rx="1.5" fill="' + color + '"><title>' + prettyDate(days[idx]) + ': ' + t + ' soru</title></rect>';
+  });
+  svg += '</svg>';
+  var legend = '<div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-top:6px;">' +
+    '<span>' + prettyDate(days[0]) + '</span>' +
+    (avg > 0 ? '<span style="color:#E8A100; font-weight:700;">Sınıf ortalaması: ' + avg.toFixed(1) + ' soru/gün</span>' : '<span>Henüz veri yok</span>') +
+    '<span>Bugün</span>' +
+  '</div>';
+  $("classTrendChart").innerHTML = svg + legend;
+
+  // Sınıf geneli ders bazlı performans (tüm öğrenciler toplamı)
+  var bySubj = {};
+  var byTopic = {}; // "Ders|Konu" -> { subject, topic, count, correct, wrong }
+  Object.keys(byUid).forEach(function(uid){
+    Object.keys(byUid[uid]).forEach(function(iso){
+      (byUid[uid][iso].subjects || []).forEach(function(e){
+        if (!bySubj[e.subject]) bySubj[e.subject] = { count: 0, correct: 0, wrong: 0 };
+        bySubj[e.subject].count += (e.count || 0);
+        bySubj[e.subject].correct += (e.correct || 0);
+        bySubj[e.subject].wrong += (e.wrong || 0);
+
+        if (e.topic){
+          var key = e.subject + "|" + e.topic;
+          if (!byTopic[key]) byTopic[key] = { subject: e.subject, topic: e.topic, count: 0, correct: 0, wrong: 0 };
+          byTopic[key].count += (e.count || 0);
+          byTopic[key].correct += (e.correct || 0);
+          byTopic[key].wrong += (e.wrong || 0);
+        }
+      });
+    });
+  });
+
+  var subjKeys = Object.keys(bySubj).sort(function(a,b){ return bySubj[b].count - bySubj[a].count; });
+  var list = $("classSubjectPerfList");
+  if (subjKeys.length === 0){
+    list.innerHTML = '<div class="empty-rich"><div class="icon">📚</div><div class="title">Henüz veri yok</div><div class="sub">Öğrenciler kayıt girdikçe burada birikecek</div></div>';
+    return;
+  }
+  var maxCount = Math.max.apply(null, subjKeys.map(function(n){ return bySubj[n].count; }).concat([1]));
+  list.innerHTML = "";
+  var openClassTopicPanel = null;
+  subjKeys.forEach(function(name){
+    var s = bySubj[name];
+    var style = subjStyle(name);
+    var ans = s.correct + s.wrong;
+    var rate = ans > 0 ? Math.round((s.correct / ans) * 100) : null;
+    var barPct = Math.max(4, Math.round((s.count / maxCount) * 100));
+    var item = document.createElement("div");
+    item.className = "subj-perf-item";
+    item.style.cursor = "pointer";
+    item.innerHTML =
+      '<div class="subj-perf-head">' +
+        '<span class="subj-perf-name" style="color:var(--ink);">' + style.emoji + ' ' + escapeHtml(name) + ' <span style="font-size:10px; opacity:.5;">▾ konular</span></span>' +
+        (rate !== null ? '<span class="subj-perf-rate" style="background:' + style.color + ';">%' + rate + ' Başarı</span>' : '') +
+      '</div>' +
+      '<div class="subj-perf-sub" style="color:var(--ink-soft);">Soru: ' + s.count + (ans > 0 ? ' (' + s.correct + ' D / ' + s.wrong + ' Y)' : '') + '</div>' +
+      '<div class="subj-perf-bar-bg" style="background:var(--paper);"><div class="subj-perf-bar-fill" style="width:' + barPct + '%; background:' + style.color + ';"></div></div>';
+    item.style.background = "#fff";
+    item.style.border = "1px solid var(--line)";
+    item.addEventListener("click", function(){
+      if (openClassTopicPanel && openClassTopicPanel.dataset.forSubject === name){
+        openClassTopicPanel.remove();
+        openClassTopicPanel = null;
+        return;
+      }
+      if (openClassTopicPanel){ openClassTopicPanel.remove(); openClassTopicPanel = null; }
+
+      var topicKeys = Object.keys(byTopic).filter(function(k){ return byTopic[k].subject === name; })
+        .sort(function(a,b){ return byTopic[b].count - byTopic[a].count; });
+
+      var panel = document.createElement("div");
+      panel.dataset.forSubject = name;
+      panel.style.cssText = "background:" + style.color + "0D; border:1px solid " + style.color + "40; border-radius:12px; padding:10px 12px; margin:-4px 0 10px;";
+      if (topicKeys.length === 0){
+        panel.innerHTML = '<div style="font-size:11.5px; color:var(--ink-soft);">Bu derste henüz konu bazlı giriş yok</div>';
+      } else {
+        panel.innerHTML = topicKeys.map(function(k){
+          var t = byTopic[k];
+          var tAns = t.correct + t.wrong;
+          var tRate = tAns > 0 ? Math.round((t.correct / tAns) * 100) : null;
+          var isWeak = tRate !== null && tRate < 80 && tAns >= 3;
+          return '<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid ' + style.color + '20;">' +
+            '<span style="font-size:12px; font-weight:600;">' + (isWeak ? '⚠️ ' : '') + escapeHtml(t.topic) + '</span>' +
+            '<span style="font-size:11.5px; color:var(--ink-soft); font-family:JetBrains Mono, monospace;">' + t.count + ' soru' + (tRate !== null ? ' · %' + tRate : '') + '</span>' +
+          '</div>';
+        }).join("");
+      }
+      item.parentNode.insertBefore(panel, item.nextSibling);
+      openClassTopicPanel = panel;
+    });
+    list.appendChild(item);
+  });
+}
+
+function renderClassDashboard(rows){
+  var total = rows.length;
+  var activeThisWeek = rows.filter(function(r){ return r.weekTotal > 0; }).length;
+  $("classActiveRatio").textContent = activeThisWeek + "/" + total;
+
+  var weekSum = rows.reduce(function(s,r){ return s + r.weekTotal; }, 0);
+  var avgPerStudent = total > 0 ? Math.round(weekSum / total) : 0;
+  $("classAvgPerStudent").textContent = avgPerStudent;
+
+  // Lider tablosu: bu haftaki soru sayısına göre ilk 3
+  var byWeekDesc = rows.slice().sort(function(a,b){ return b.weekTotal - a.weekTotal; }).filter(function(r){ return r.weekTotal > 0; });
+  var medals = ["🥇","🥈","🥉"];
+  var lbEl = $("classLeaderboard");
+  if (byWeekDesc.length === 0){
+    lbEl.innerHTML = '<div style="font-size:11.5px; color:rgba(255,255,255,0.5); padding:6px 2px;">Bu hafta henüz kimse giriş yapmadı</div>';
+  } else {
+    lbEl.innerHTML = "";
+    byWeekDesc.slice(0, 3).forEach(function(r, i){
+      lbEl.innerHTML += '<div class="class-lb-row"><span class="lb-name">' + medals[i] + ' ' + escapeHtml(r.s.name) + '</span><span class="lb-num">' + r.weekTotal + ' soru</span></div>';
+    });
+  }
+
+  // Takip gerekenler: 2+ gündür giriş yapmayanlar, en uzun süredir sessiz olan başta
+  var attnEl = $("classNeedsAttention");
+  var staleRows = rows.filter(function(r){ return r.isStale; }).sort(function(a,b){
+    var av = a.lastDate || "0000-00-00", bv = b.lastDate || "0000-00-00";
+    return av < bv ? -1 : (av > bv ? 1 : 0);
+  });
+  if (staleRows.length === 0){
+    attnEl.innerHTML = '<div style="font-size:11.5px; color:rgba(255,255,255,0.5); padding:6px 2px;">🎉 Herkes güncel, takip gereken yok</div>';
+  } else {
+    attnEl.innerHTML = "";
+    staleRows.slice(0, 5).forEach(function(r){
+      attnEl.innerHTML += '<div class="class-attn-row"><span class="at-name">' + escapeHtml(r.s.name) + '</span><span class="at-sub">' + (r.lastDate ? prettyDate(r.lastDate) + "'ten beri yok" : "Hiç giriş yok") + '</span></div>';
+    });
+  }
+}
+
+function applyRosterFilter(){
+  $("filterAllTile").classList.toggle("selected", currentRosterFilter === "all");
+  $("filterActiveTile").classList.toggle("selected", currentRosterFilter === "active");
+  $("filterStaleTile").classList.toggle("selected", currentRosterFilter === "stale");
+
+  var filtered = lastRosterRows;
+  if (currentRosterFilter === "active") filtered = lastRosterRows.filter(function(r){ return r.todayTotal > 0; });
+  if (currentRosterFilter === "stale") filtered = lastRosterRows.filter(function(r){ return r.isStale; });
+
+  var q = ($("rosterSearch").value || "").trim().toLocaleLowerCase("tr");
+  if (q){
+    filtered = filtered.filter(function(r){ return (r.s.name || "").toLocaleLowerCase("tr").indexOf(q) !== -1; });
+  }
+
+  renderRosterCards(filtered);
+}
+
+$("rosterSearch").addEventListener("input", applyRosterFilter);
+
+$("filterAllTile").addEventListener("click", function(){ currentRosterFilter = "all"; applyRosterFilter(); });
+$("filterActiveTile").addEventListener("click", function(){ currentRosterFilter = currentRosterFilter === "active" ? "all" : "active"; applyRosterFilter(); });
+$("filterStaleTile").addEventListener("click", function(){ currentRosterFilter = currentRosterFilter === "stale" ? "all" : "stale"; applyRosterFilter(); });
+
+function renderRosterCards(rows){
+  var body = $("rosterBody");
+  body.innerHTML = "";
+
+  if (rows.length === 0){
+    body.innerHTML = '<div class="empty-rich"><div class="icon">🔍</div><div class="title">Bu filtreye uyan öğrenci yok</div><div class="sub">Toplam öğrenci karosuna dokunarak filtreyi kaldırabilirsin</div></div>';
+    return;
+  }
+
+  rows.forEach(function(r, idx){
+    var card = document.createElement("div");
+    card.className = "roster-card";
+    var initial = (r.s.name || "?").trim().charAt(0).toUpperCase();
+    var avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
+    card.innerHTML =
+      '<div class="roster-card-head">' +
+        '<div style="display:flex; align-items:center; gap:10px;">' +
+          '<div style="width:34px; height:34px; border-radius:50%; background:' + avatarBg + '; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0;">' + escapeHtml(initial) + '</div>' +
+          '<b>' + escapeHtml(r.s.name) + '</b>' +
+          (r.s.grade ? '<span style="font-size:10.5px; color:var(--ink-soft); font-weight:600;">' + r.s.grade + '. Sınıf</span>' : '') +
+        '</div>' +
+        (r.isStale ? '<span class="stat-pill c-coral">' + (r.lastDate ? prettyDate(r.lastDate) : "Hiç giriş yok") + '</span>' : '<span style="color:var(--ink-soft); font-size:11.5px;">Son giriş: ' + (r.lastDate ? prettyDate(r.lastDate) : "—") + '</span>') +
+      '</div>' +
+      '<div class="roster-stats-grid">' +
+        '<div class="rstat"><div class="rstat-label">Bugün</div><span class="stat-pill ' + (r.todayTotal > 0 ? 'c-teal' : 'c-neutral') + '">' + r.todayTotal + '</span></div>' +
+        '<div class="rstat"><div class="rstat-label">Hafta soru</div><span class="stat-pill ' + (r.weekTotal > 0 ? 'c-teal' : 'c-neutral') + '">' + r.weekTotal + '</span></div>' +
+        '<div class="rstat"><div class="rstat-label">Hafta dk</div><span class="stat-pill c-violet">' + r.weekMinutes + '</span></div>' +
+        '<div class="rstat"><div class="rstat-label">Seri</div>' + (r.streak > 0 ? '<span class="stat-pill c-amber">' + r.streak + '🔥</span>' : '<span class="stat-pill c-neutral">—</span>') + '</div>' +
+      '</div>';
+    card.addEventListener("click", function(){ openStudentDetailPage(r); });
+    body.appendChild(card);
+  });
+}
+
+var PANEL_PALETTES = [
+  { bg: "linear-gradient(180deg, #F3E1F5, #EDE3F8)", name: "#4A2E6B", sub: "#7A5C9E" }, // fuşya/mor
+  { bg: "linear-gradient(180deg, #D9F1EA, #C7E9DE)", name: "#0F5C4C", sub: "#1F8A75" }, // yeşil
+  { bg: "linear-gradient(180deg, #FFEFD6, #FFE6C2)", name: "#7A4C00", sub: "#B8790A" }, // amber
+  { bg: "linear-gradient(180deg, #FFE1D6, #FFD3C2)", name: "#963217", sub: "#C24A28" }, // mercan
+  { bg: "linear-gradient(180deg, #DCE7FF, #CBD9FF)", name: "#2A3E82", sub: "#4A5FB0" }  // mavi
+];
+function pickPanelPalette(uid){
+  var hash = 0;
+  for (var i = 0; i < uid.length; i++){ hash = (hash + uid.charCodeAt(i)) % PANEL_PALETTES.length; }
+  return PANEL_PALETTES[hash];
+}
+
+function openStudentDetailPage(r){
+  $("rosterListView").classList.add("hidden");
+  show($("studentDetailPage"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  var palette = pickPanelPalette(r.s.uid);
+  var html = '<div style="background:' + palette.bg + '; border-radius:20px; padding:18px 18px 20px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,0.06);">';
+
+  html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;">' +
+    '<span style="font-family:\'Fraunces\',serif; font-weight:600; font-size:19px; color:' + palette.name + ';">' + escapeHtml(r.s.name) + (r.s.grade ? ' <span style="font-size:13px; font-weight:400; color:' + palette.sub + ';">(' + r.s.grade + '. Sınıf)</span>' : '') + '</span>' +
+    '<div style="display:flex; gap:8px;">' +
+      '<button id="pdfStuBtn" style="background:var(--violet); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:700; box-shadow:0 2px 6px rgba(110,93,198,0.35);">📄 PDF indir</button>' +
+      '<button id="delStuBtn" style="background:var(--danger); color:#fff; border:none; border-radius:8px; padding:8px 14px; font-size:12px; font-weight:700; box-shadow:0 2px 6px rgba(198,74,58,0.35);">🗑️ Sil</button>' +
+    '</div>' +
+  '</div>';
+
+  // Ders bazlı performans özeti (30 gün)
+  var bySubj = {};
+  Object.keys(r.logs).forEach(function(iso){
+    (r.logs[iso].subjects || []).forEach(function(e){
+      if (!bySubj[e.subject]) bySubj[e.subject] = { count: 0, correct: 0, wrong: 0 };
+      bySubj[e.subject].count += (e.count || 0);
+      bySubj[e.subject].correct += (e.correct || 0);
+      bySubj[e.subject].wrong += (e.wrong || 0);
+    });
+  });
+  var subjKeys = Object.keys(bySubj).sort(function(a,b){ return bySubj[b].count - bySubj[a].count; });
+  if (subjKeys.length > 0){
+    html += '<div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:' + palette.sub + '; margin-bottom:8px;">📚 Ders bazlı özet (30 gün)</div>';
+    html += '<div style="display:flex; flex-wrap:wrap; gap:6px;">';
+    subjKeys.forEach(function(name){
+      var s = bySubj[name];
+      var style = subjStyle(name);
+      var ans = s.correct + s.wrong;
+      var rate = ans > 0 ? Math.round((s.correct / ans) * 100) : null;
+      html += '<span style="background:' + style.color + '; color:#fff; border-radius:10px; padding:5px 10px; font-size:11px; font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,0.15);">' + style.emoji + ' ' + escapeHtml(name) + ': ' + s.count + (rate !== null ? ' · %' + rate : '') + '</span>';
+    });
+    html += '</div>';
+  }
+
+  html += '</div>'; // renkli panel kapanışı
+
+  html += '<div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin-bottom:8px;">🗓️ Bu Hafta (Pzt–Paz)</div>';
+  html += '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">';
+
+  var today = todayISO();
+  for (var i = 0; i <= 6; i++){
+    var iso = weekDateISO(i);
+    var d = r.logs[iso];
+    var isToday = iso === today;
+    var dayLabel = isToday ? "Bugün" : WEEK_DAY_LABELS[i];
+    var dateSuffix = ' <span style="font-weight:400; opacity:.6; font-size:10.5px;">(' + prettyDate(iso) + ')</span>';
+    var dayTotal = d ? (d.total || 0) : 0;
+    var hasData = dayTotal > 0;
+    var isFuture = iso > today;
+
+    if (hasData){
+      html += '<div style="background:linear-gradient(135deg, #1E3A66, #12233F); color:#fff; border-radius:14px; padding:10px 12px; box-shadow:0 4px 12px rgba(18,35,63,0.25);">';
+      html += '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; margin-bottom:' + (d.subjects && d.subjects.length ? '8px' : '0') + ';">';
+      html += '<span style="font-weight:700; font-size:12px;">' + dayLabel + dateSuffix + '</span>';
+      html += '<span class="mono" style="font-size:11px; font-weight:700; background:rgba(255,255,255,0.12); padding:2px 8px; border-radius:8px;">' + dayTotal + ' soru' + (d.totalMinutes ? ' · ' + d.totalMinutes + ' dk' : '') + '</span>';
+      html += '</div>';
+      if (d.subjects && d.subjects.length){
+        html += '<div style="display:flex; flex-direction:column; gap:5px;">';
+        d.subjects.forEach(function(e){
+          var style = subjStyle(e.subject);
+          var parts = [];
+          if (e.count > 0) parts.push(e.count + ' soru' + ((e.correct || e.wrong) ? (' (' + (e.correct||0) + 'D/' + (e.wrong||0) + 'Y)') : ''));
+          if (e.minutes > 0) parts.push(e.minutes + ' dk');
+          html += '<div style="background:' + style.color + '; color:#fff; border-radius:8px; padding:5px 8px; font-size:10px; font-weight:600; line-height:1.3;">' + style.emoji + ' ' + escapeHtml(e.subject) + (e.topic ? '<br><span style="opacity:.85; font-weight:500;">' + escapeHtml(e.topic) + '</span>' : '') + '<br>' + (parts.join(', ') || 'Çalışıldı') + '</div>';
+        });
+        html += '</div>';
+      }
+      if (d.note){
+        html += '<div style="font-size:10.5px; opacity:.75; margin-top:6px; font-style:italic;">"' + escapeHtml(d.note) + '"</div>';
+      }
+      if (d.teacherNote){
+        html += '<div style="font-size:10.5px; margin-top:6px; background:rgba(232,161,0,0.18); color:#FFD98A; border-radius:8px; padding:5px 8px;">👨‍🏫 ' + escapeHtml(d.teacherNote) + '</div>';
+      }
+      html += '<button class="teacher-comment-btn" data-iso="' + iso + '" style="margin-top:8px; background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:7px; padding:4px 9px; font-size:10px; font-weight:700;">' + (d.teacherNote ? '✎ Yorumu düzenle' : '💬 Yorum ekle') + '</button>';
+      html += '</div>';
+    } else {
+      html += '<div style="background:' + (isFuture ? 'transparent' : 'var(--paper)') + '; border:1.5px dashed var(--line); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; justify-content:center; min-height:64px;">';
+      html += '<span style="font-weight:700; font-size:12px; color:var(--ink-soft);">' + dayLabel + dateSuffix + '</span>';
+      html += '<span style="font-size:10.5px; color:var(--ink-soft); margin-top:3px;">' + (isFuture ? 'Henüz gelmedi' : 'Giriş yapılmadı') + '</span>';
+      if (d && d.teacherNote){
+        html += '<div style="font-size:10.5px; margin-top:6px; background:#FFF4E5; color:#8A5A00; border-radius:8px; padding:5px 8px;">👨‍🏫 ' + escapeHtml(d.teacherNote) + '</div>';
+      }
+      if (!isFuture){
+        html += '<button class="teacher-comment-btn" data-iso="' + iso + '" style="margin-top:8px; align-self:flex-start; background:var(--ink); color:#fff; border:none; border-radius:7px; padding:4px 9px; font-size:10px; font-weight:700;">' + (d && d.teacherNote ? '✎ Yorumu düzenle' : '💬 Yorum ekle') + '</button>';
+      }
+      html += '</div>';
+    }
+  }
+  html += '</div>';
+
+  $("studentDetailContent").innerHTML = html;
+
+  document.querySelectorAll(".teacher-comment-btn").forEach(function(btn){
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var iso = btn.getAttribute("data-iso");
+      var existingDoc = r.logs[iso];
+      var existing = (existingDoc && existingDoc.teacherNote) || "";
+      var comment = window.prompt(prettyDate(iso) + " için yorumun:", existing);
+      if (comment === null) return; // vazgeçildi
+      var logId = r.s.uid + "_" + iso;
+      var payload = { uid: r.s.uid, date: iso, teacherNote: comment.trim() };
+      if (!existingDoc){
+        // Bu gün için hiç kayıt yoksa, toplama hesaplarının bozulmaması için
+        // varsayılan alanları da birlikte yaz.
+        payload.total = 0;
+        payload.totalMinutes = 0;
+        payload.subjects = [];
+      }
+      db.collection("logs").doc(logId).set(payload, { merge: true }).then(function(){
+        showToast("Yorum kaydedildi", "ok");
+        if (!r.logs[iso]) r.logs[iso] = { uid: r.s.uid, date: iso, total: 0, totalMinutes: 0, subjects: [] };
+        r.logs[iso].teacherNote = comment.trim();
+        openStudentDetailPage(r);
+      }).catch(function(err){
+        showToast("Yorum kaydedilemedi: " + friendlyFirestoreError(err), "err");
+      });
+    });
+  });
+
+  document.getElementById("delStuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    deleteStudent(r.s.uid, r.s.name);
+  });
+
+  document.getElementById("pdfStuBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    downloadStudentReportAsTeacher(r);
+  });
+}
+
+$("backToRosterBtn").addEventListener("click", function(){
+  hide($("studentDetailPage"));
+  $("rosterListView").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+document.querySelectorAll('.tab-bar-btn[data-tab="th-ogrenciler"]').forEach(function(btn){
+  btn.addEventListener("click", function(){
+    hide($("studentDetailPage"));
+    $("rosterListView").classList.remove("hidden");
+  });
+});
+
+function downloadStudentReportAsTeacher(r){
+  var btn = document.getElementById("pdfStuBtn");
+  btn.disabled = true;
+  btn.textContent = "Hazırlanıyor…";
+  try {
+    buildReportTemplate(r.s.name, r.logs);
+    var fname = "HaftalikRapor_" + r.s.name.replace(/\s+/g, "") + "_" + todayISO() + ".pdf";
+    var pdfPromise = generateAndDeliverPdf(fname);
+    var timeoutPromise = new Promise(function(resolve, reject){
+      setTimeout(function(){ reject(new Error("İşlem çok uzun sürdü (zaman aşımı)")); }, 20000);
+    });
+    Promise.race([pdfPromise, timeoutPromise]).then(function(handledNatively){
+      showToast(handledNatively ? "Paylaşım menüsü açıldı" : (r.s.name + " için rapor indirildi"), "ok");
+    }).catch(function(err){
+      console.error(err);
+      showToast("Rapor oluşturulamadı: " + err.message, "err");
+    }).finally(function(){
+      btn.disabled = false;
+      btn.textContent = "📄 PDF indir";
+    });
+  } catch(err){
+    console.error(err);
+    showToast("Rapor oluşturulamadı.", "err");
+    btn.disabled = false;
+    btn.textContent = "📄 PDF indir";
+  }
+}
+
+function deleteStudent(uid, name){
+  if (!window.confirm(name + " adlı öğrenciyi ve TÜM kayıtlarını kalıcı olarak silmek istediğine emin misin? Bu işlem geri alınamaz.")){
+    return;
+  }
+  showToast("Siliniyor…", "ok");
+  db.collection("logs").where("uid", "==", uid).get().then(function(snap){
+    var batch = db.batch();
+    snap.forEach(function(doc){ batch.delete(doc.ref); });
+    batch.delete(db.collection("users").doc(uid));
+    return batch.commit();
+  }).then(function(){
+    showToast(name + " silindi", "ok");
+    loadRoster();
+  }).catch(function(err){
+    console.error(err);
+    showToast("Silinemedi: " + friendlyFirestoreError(err), "err");
+  });
+}
+
+/* ---------------- Weekly PDF report ---------------- */
+function saveOrSharePdf(pdf, fname){
+  var isNative = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+  if (isNative && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share){
+    var dataUri = pdf.output("datauristring");
+    var base64 = dataUri.split(",")[1];
+    return window.Capacitor.Plugins.Filesystem.writeFile({
+      path: fname,
+      data: base64,
+      directory: "CACHE"
+    }).then(function(writeResult){
+      return window.Capacitor.Plugins.Share.share({
+        title: fname,
+        url: writeResult.uri
+      });
+    }).then(function(){ return true; }).catch(function(err){
+      console.error("Native PDF paylaşımı başarısız:", err);
+      return false;
+    });
+  }
+  return Promise.resolve(false);
+}
+
+$("downloadReportBtn").addEventListener("click", function(){
+  $("reportNote").textContent = "Rapor hazırlanıyor…";
+  $("downloadReportBtn").disabled = true;
+  try {
+    buildReportTemplate();
+    var pdfPromise = generateAndDeliverPdf("HaftalikRapor_" + (currentProfile.name || "ogrenci").replace(/\s+/g, "") + "_" + todayISO() + ".pdf");
+    var timeoutPromise = new Promise(function(resolve, reject){
+      setTimeout(function(){ reject(new Error("İşlem çok uzun sürdü (zaman aşımı)")); }, 20000);
+    });
+    Promise.race([pdfPromise, timeoutPromise])
+      .then(function(handledNatively){
+        $("reportNote").textContent = handledNatively ? "Paylaşım menüsü açıldı ✓" : "İndirildi ✓";
+      }).catch(function(err){
+        console.error(err);
+        $("reportNote").textContent = "Rapor oluşturulamadı: " + err.message + " — tekrar dene";
+      }).finally(function(){
+        $("downloadReportBtn").disabled = false;
+      });
+  } catch(err){
+    console.error(err);
+    $("reportNote").textContent = "Rapor oluşturulamadı.";
+    $("downloadReportBtn").disabled = false;
+  }
+});
+
+function generateAndDeliverPdf(fname){
+  var el = $("reportTemplate");
+  return html2canvas(el, { scale: 1.5, backgroundColor: "#ffffff", imageTimeout: 8000, logging: false }).then(function(canvas){
+    var imgData = canvas.toDataURL("image/jpeg", 0.82);
+    var jsPDFCtor = window.jspdf.jsPDF;
+    var pdfWidth = 210; // A4 mm
+    var pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    var pdf = new jsPDFCtor({ orientation: "p", unit: "mm", format: [pdfWidth, Math.max(pdfHeight, 297)], compress: true });
+    pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight, undefined, "FAST");
+    return saveOrSharePdf(pdf, fname).then(function(handledNatively){
+      if (!handledNatively){ pdf.save(fname); }
+      return handledNatively;
+    });
+  });
+}
+
+function buildReportTemplate(nameOverride, byDateOverride){
+  var months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  var weekDays = [];
+  for (var i = 0; i <= 6; i++){ weekDays.push(weekDateISO(i)); }
+  var startIso = weekDays[0];
+  var endIso = weekDays[6];
+  var startD = new Date(startIso + "T00:00:00");
+  var endD = new Date(endIso + "T00:00:00");
+  var genD = new Date();
+  var rangeStr = startD.getDate() + " " + months[startD.getMonth()] + " – " + endD.getDate() + " " + months[endD.getMonth()] + " " + endD.getFullYear();
+  var srcByDate = byDateOverride || lastByDate;
+
+  $("rptName").textContent = nameOverride || currentProfile.name || currentUser.email;
+  $("rptRange").textContent = rangeStr;
+  $("rptGenDate").textContent = genD.getDate() + " " + months[genD.getMonth()] + " " + genD.getFullYear();
+
+  var weekTotal = 0;
+  var weekMinutes = 0;
+  var activeDays = 0;
+  var subjectTotals = {};
+  weekDays.forEach(function(iso){
+    var d = srcByDate[iso];
+    if (d && d.total > 0){
+      weekTotal += d.total;
+      weekMinutes += (d.totalMinutes || 0);
+      activeDays++;
+      (d.subjects || []).forEach(function(e){
+        subjectTotals[e.subject] = (subjectTotals[e.subject] || 0) + e.count;
+      });
+    }
+  });
+
+  $("rptTotal").textContent = weekTotal;
+  $("rptAvg").textContent = activeDays > 0 ? Math.round(weekTotal / 7) : 0;
+  $("rptMinutes").textContent = weekMinutes;
+
+  var streak = 0;
+  for (var d2 = 0; d2 < 60; d2++){
+    var iso2 = daysAgoISO(d2);
+    if (lastByDate[iso2] && lastByDate[iso2].total > 0){ streak++; }
+    else if (d2 === 0){ continue; }
+    else { break; }
+  }
+  $("rptStreak").textContent = streak;
+
+  var subjBody = $("rptSubjectBody");
+  subjBody.innerHTML = "";
+  var subjKeys = Object.keys(subjectTotals).sort(function(a,b){ return subjectTotals[b]-subjectTotals[a]; });
+  if (subjKeys.length === 0){
+    subjBody.innerHTML = '<div style="padding:14px; color:#5C6B80; text-align:center; font-size:12.5px; background:#F7F9F8; border-radius:10px;">Bu hafta kayıt yok</div>';
+  } else {
+    var maxSubj = Math.max.apply(null, subjKeys.map(function(k){ return subjectTotals[k]; }).concat([1]));
+    subjKeys.forEach(function(k){
+      var style = subjStyle(k);
+      var pct = Math.max(6, Math.round((subjectTotals[k] / maxSubj) * 100));
+      subjBody.innerHTML +=
+        '<div style="margin-bottom:10px;">' +
+          '<div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">' +
+            '<span>' + style.emoji + ' ' + escapeHtml(k) + '</span>' +
+            '<span style="font-family:JetBrains Mono, monospace;">' + subjectTotals[k] + ' soru</span>' +
+          '</div>' +
+          '<div style="background:#EFF2F1; border-radius:6px; height:8px; overflow:hidden;"><div style="width:' + pct + '%; height:100%; background:' + style.color + '; border-radius:6px;"></div></div>' +
+        '</div>';
+    });
+  }
+
+  var dayListHtml = "";
+  weekDays.slice().reverse().forEach(function(iso){
+    var d = srcByDate[iso];
+    var total = d ? d.total : 0;
+    var topics = d ? (d.subjects || []).map(function(e){
+      var parts = [];
+      if (e.count > 0) parts.push(e.count + " soru" + ((e.correct || e.wrong) ? (" (" + (e.correct||0) + "D/" + (e.wrong||0) + "Y)") : ""));
+      if (e.minutes > 0) parts.push(e.minutes + " dk");
+      return e.subject + (e.topic ? " (" + e.topic + ")" : "") + " " + (parts.join(", ") || "Çalışıldı");
+    }).join(", ") : "";
+    dayListHtml +=
+      '<div style="display:flex; justify-content:space-between; align-items:flex-start; padding:9px 0; border-bottom:1px solid #EFF2F1; font-size:12px;">' +
+        '<div style="width:90px; font-weight:700; flex-shrink:0;">' + prettyDate(iso) + '</div>' +
+        '<div style="flex:1; color:#5C6B80; padding-right:10px;">' + (topics || "Kayıt yok") + (d && d.note ? '<br><i>' + escapeHtml(d.note) + '</i>' : '') + '</div>' +
+        '<div style="font-family:JetBrains Mono, monospace; font-weight:700; color:#146354;">' + total + '</div>' +
+      '</div>';
+  });
+  $("rptDayList").innerHTML = dayListHtml;
+}
+</script>
+</body>
+</html>
